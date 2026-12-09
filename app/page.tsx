@@ -67,9 +67,8 @@ export default function HomePage() {
           <div className="hero-photo" id="heroPhoto">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={foto('hero.jpg')}
+              src={foto('hero.webp')}
               alt="Rostro con los ojos cerrados detrás de una hoja de palmera, con la piel luminosa"
-              fetchPriority="high"
               loading="eager"
               decoding="async"
             />

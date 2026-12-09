@@ -588,14 +588,15 @@ marca y se revisa después; no se cambia ahora.
 
 | Check | Resultado |
 |---|---|
-| `verify.sh` | ❌ PASS=23 FAIL=3 SKIP=3. Los 3 FAIL vienen del texto "3 cuotas sin interés" del diseño con MP apagado (choque aceptado, ver abajo) |
-| Lighthouse mobile home (local) | ✅ en el gate; mediciones sueltas 2,58–2,66 s: al borde. Re-medir con las fotos reales |
+| `verify.sh` | ❌ PASS=22 FAIL=4 SKIP=3. 3 FAIL por el texto "3 cuotas sin interés" del diseño con MP apagado (choque aceptado, ver abajo) y 1 por LCP |
+| Lighthouse mobile home (local, fotos reales) | ⚠️ gate: 2,50 s (falla por milisegundos). 5 corridas sueltas: 1,94–2,65 s, mediana 2,22. `main` daba 2,11–2,56: el piso está en el ruido |
 | e2e hero + "+" de la home | ✅ `tests/e2e/home-hero.spec.ts` ajustado: el H1 es la frase que aparece al abrirse el calado |
 
 ### Qué se copió tal cual
 - Home completa con los textos exactos del artifact, header (barra con ×, Productos/Rutinas/Ingredientes/FAQs, buscar, cuenta, carrito) y pie.
 - Animaciones: calado "nude", secciones apiladas, reveal, parallax, cortina con el logo al saltar a secciones lejanas, scroll suave con inercia en desktop, filtros por necesidad, newsletter.
-- Fotos: `public/img/coti/` con los nombres del artifact. **Hoy son rellenos de color liso**: las fotos no se pueden bajar del artifact. Se reemplazan con el mismo nombre.
+- Fotos: las originales de Coti (las pasó Fede el 2026-12-09) en `public/img/coti/` y `public/img/coti/p/<slug>.jpg`, recomprimidas sin cambiar tamaño ni encuadre. El hero va en WebP (34 KB en vez de 72 KB) y sin `fetchpriority=high`: no es el LCP y así no le quita ancho de banda al CSS y la fuente.
+- Ojo: varias fotos de Coti son chicas (crema 264 px, agua 265 px, espalda 322 px, scrub 322 px, ojo/pecas/botella-mar 356 px). La de espalda va a media pantalla en "sumate al ritual" y se ve borrosa en desktop. Toalla y vincha usan la misma foto.
 - Se borraron las fotos viejas de relleno (`public/img/diseno/`, `scripts/hero-diseno.mjs`).
 
 ### Sistemas que se mantienen (adaptaciones mínimas)

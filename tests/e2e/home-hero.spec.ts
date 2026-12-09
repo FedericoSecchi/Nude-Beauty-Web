@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 // Hero de la home (diseño de Coti): "nude" calado sobre la foto y la invitación a deslizar, visibles
-// sin scroll en 390×844 (mobile) y 1366×850 (desktop). La foto tiene prioridad alta y sin lazy-load.
+// sin scroll en 390×844 (mobile) y 1366×850 (desktop). La foto va sin lazy-load y sin fetchpriority=high: no es el LCP
+// (Chrome no cuenta imágenes a pantalla completa) y así no le saca ancho de banda al CSS y la fuente.
 // Al bajar, el calado se abre y aparece la frase (el H1); el carrito se alcanza siempre desde el header.
 
 // En los deploy previews Netlify inyecta el "Netlify Drawer" (iframe fijo abajo que tapa la barra de
@@ -31,7 +32,6 @@ for (const vp of [
     }
 
     const img = hero.locator('#heroPhoto img');
-    await expect(img).toHaveAttribute('fetchpriority', 'high');
     await expect(img).toHaveAttribute('loading', 'eager');
     expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 

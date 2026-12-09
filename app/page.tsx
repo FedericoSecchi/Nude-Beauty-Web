@@ -1,12 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getProductos } from '@/lib/catalogo';
+import { getAjustesTienda, getProducto, getProductos } from '@/lib/catalogo';
 import { JsonLd } from '@/components/JsonLd';
-import { ProductCard } from '@/components/ProductCard';
+import { LogoPaths } from '@/components/Logo';
+import { miniatura } from '@/components/ProductCard';
+import { HomeFx } from '@/components/home/HomeFx';
 import { itemListJsonLd } from '@/lib/jsonld';
+import { formatARS } from '@/lib/format';
+import { precioConTransferencia } from '@/lib/pricing';
 import { urls } from '@/lib/urls';
 import { site } from '@/lib/site';
 import { waLink, waMessages } from '@/lib/whatsapp';
+import {
+  activosHome,
+  carril,
+  categoriasHome,
+  mosaico,
+  necesidades,
+  resenas,
+  rutina,
+} from '@/lib/home';
+import type { Producto } from '@/lib/types';
+import './home.css';
 
 // Flag de build de Mercado Pago (next.config.mjs). Va en cada archivo, no importado: así el
 // minificador borra del bundle los textos de MP cuando está apagado.
@@ -21,178 +36,613 @@ export const metadata: Metadata = {
   },
 };
 
-// "¿Por qué cosmética clean?": solo afirmaciones con fuente (seo/00-contexto.md, líneas 35, 36 y 38).
-// No va "cruelty-free y vegano": está marcado [CONFIRMAR] en el contexto.
-const porQueClean = [
-  {
-    titulo: 'Sin parabenos',
-    texto: 'Fórmulas sin parabenos.',
-    icono: (
-      // Frasco de laboratorio (mismo ícono que el sitio viejo)
-      <path d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
-    ),
-  },
-  {
-    titulo: 'Cada activo con su nombre',
-    texto:
-      'Activos nombrados, no genéricos: dice qué tiene cada producto y, cuando corresponde, en qué cantidad.',
-    icono: (
-      // Etiqueta
-      <>
-        <path d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-        <path d="M6 6h.008v.008H6V6Z" />
-      </>
-    ),
-  },
-  {
-    titulo: 'Hecho a mano, en pequeños lotes',
-    texto: 'Todo se hace a mano, en pequeños lotes, y se envía a todo el país.',
-    icono: (
-      // Mano
-      <path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002" />
-    ),
-  },
-];
+// Fotos del hero (placeholder hasta que Coti pase la foto final: ver scripts/hero-diseno.mjs).
+const HERO = {
+  mobile: '/img/diseno/hero-mobile-480.webp 480w, /img/diseno/hero-mobile-640.webp 640w',
+  desktop: '/img/diseno/hero-960.webp 960w, /img/diseno/hero-1440.webp 1440w',
+  src: '/img/diseno/hero-1440.webp',
+};
+
+const insta = site.contact.instagramUrl;
+
+function AddButton({ p, className = 'add' }: { p: Producto; className?: string }) {
+  if (!p.disponible) return null;
+  // Con tonos (gloss) hay que elegir en la ficha: el "+" lleva a la ficha en vez de agregar.
+  if (p.variantes && p.variantes.length > 0) {
+    return (
+      <Link href={urls.producto(p.slug)} className={className} aria-label={`Elegí el tono de ${p.nombre}`}>
+        +
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={className}
+      data-add={p.slug}
+      data-nombre={p.nombre}
+      data-precio={p.precio}
+      aria-label={`Agregar ${p.nombre} al carrito`}
+    >
+      +
+    </button>
+  );
+}
 
 export default function HomePage() {
   const productos = getProductos();
-  const destacados = productos.filter((p) =>
-    [
-      'serum-multi-active',
-      'serum-transformacion',
-      'kit-facial-new-skin',
-    ].includes(p.slug),
-  );
+  const tienda = getAjustesTienda();
+  const transf = (n: number) => precioConTransferencia(n, tienda);
+  const porSlug = (s: string) => productos.find((p) => p.slug === s);
+  const enCarril = carril
+    .map((c) => ({ ...c, p: porSlug(c.slug) }))
+    .filter((c): c is typeof c & { p: Producto } => Boolean(c.p));
+  const kit = getProducto('kit-facial-new-skin');
+  const kitIncluye = (kit?.incluye ?? []).map(porSlug).filter((x): x is Producto => Boolean(x));
+  const cuenta = (cat: string) => productos.filter((p) => p.categoria === cat).length;
+  const pct = Math.round(tienda.descuentoTransferencia * 100);
+  const pctCant = Math.round(tienda.descuentoCantidad.porcentaje * 100);
+
+  const faq = [
+    {
+      q: '¿En qué orden uso los productos?',
+      a: 'Agua micelar, contorno de ojos, sérum y crema facial. De día, terminá siempre con protector solar.',
+    },
+    {
+      q: '¿Sirven para piel sensible?',
+      a: 'El Serum Multi-Active está indicado para piel sensible: su vitamina C es estable y no irritante. Igual, hacé la prueba de parche antes de la primera aplicación.',
+    },
+    {
+      q: '¿Hacen envíos a todo el país?',
+      a: 'Sí. En Unquillo, Mendiolaza, Villa Allende y zona Norte de Córdoba el envío económico cuesta $ 3.500; al resto de Córdoba y del país te pasamos el costo por WhatsApp. También podés retirar gratis en Mendiolaza.',
+    },
+    {
+      q: '¿Qué descuentos tienen?',
+      a: `${pct}% off pagando con transferencia${mpHabilitado ? ` o ${tienda.cuotasTexto}` : ''}. Además, ${pctCant}% off comprando ${tienda.descuentoCantidad.minUnidades} o más productos, y los descuentos se suman.`,
+    },
+    {
+      q: '¿Puedo cambiar o devolver un producto?',
+      a: 'Sí, dentro de los 10 días corridos, sin uso, en su envase original y con el sello intacto.',
+    },
+  ];
 
   return (
-    <>
-      <JsonLd data={itemListJsonLd(destacados)} />
+    <div className="home">
+      {/* Antes del primer pintado: activa las animaciones de entrada solo si hay JavaScript. */}
+      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      <JsonLd data={itemListJsonLd(enCarril.map((c) => c.p))} />
 
-      {/* Hero a pantalla completa con la foto del sitio viejo (es el LCP: sin lazy-load y con prioridad
-          alta). En mobile va un recorte vertical de la izquierda para que se vean las hojas. */}
-      <section className="relative isolate flex min-h-[calc(100svh-4.125rem)] items-end justify-center overflow-hidden md:items-center">
-        <picture>
-          <source
-            media="(max-width: 767px)"
-            type="image/webp"
-            srcSet="/img/marca/hero-mobile-480.webp 480w, /img/marca/hero-mobile-640.webp 640w"
-            sizes="100vw"
-            width={760}
-            height={1080}
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/img/marca/hero-1440.webp"
-            srcSet="/img/marca/hero-960.webp 960w, /img/marca/hero-1440.webp 1440w, /img/marca/hero-1920.webp 1920w"
-            sizes="100vw"
-            width={1920}
-            height={1080}
-            alt=""
-            fetchPriority="high"
-            loading="eager"
-            decoding="async"
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-left md:object-center"
-          />
-        </picture>
-        {/* Velo crema para que el texto se lea. En mobile es un degradé desde abajo: el texto va abajo
-            y las hojas quedan limpias arriba. En desktop, velo parejo como el sitio viejo. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-bg/95 via-bg/80 via-55% to-bg/0 md:bg-none md:bg-bg/40"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-bg to-transparent"
-        />
-
-        <div className="container pb-8 pt-40 text-center md:py-10">
-          <p className="font-heading text-7xl leading-none tracking-tight text-charcoal sm:text-8xl md:text-9xl">
-            nude
-          </p>
-          <h1 className="mt-4 font-heading text-2xl leading-tight text-charcoal md:text-4xl">
-            Cosmética natural y clean, hecha a mano
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-base text-ink/80 md:max-w-xl md:text-lg">
-            Tu piel no necesita veinte productos: necesita los correctos, en orden.
-          </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link href={urls.productos} className="btn-primary w-full max-w-[17rem] sm:w-auto sm:min-w-[13rem]">
-              Ver productos
-            </Link>
-            <a
-              data-wa-ubicacion="home"
-              href={waLink(waMessages.generica)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline w-full max-w-[17rem] bg-bg/40 sm:w-auto sm:min-w-[13rem]"
-            >
-              Escribinos por WhatsApp
+      {/* HERO: "nude" calado en durazno sobre la foto; al scrollear se abre y queda la frase. */}
+      <div className="hero-track" id="heroTrack">
+        <section className="hero" aria-labelledby="h1">
+          <div className="hero-photo" id="heroPhoto">
+            <picture>
+              <source media="(max-width: 767px)" type="image/webp" srcSet={HERO.mobile} sizes="100vw" width={640} height={954} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={HERO.src}
+                srcSet={HERO.desktop}
+                sizes="100vw"
+                width={1440}
+                height={900}
+                alt="Óleo autobronceante NUDE en la mano, sobre la piel, en la playa"
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div className="hero-dim" id="heroDim" />
+          <svg className="hero-mask" id="heroMask" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <mask id="cut">
+                <rect x="-6000" y="-6000" width="13440" height="12900" fill="#fff" />
+                <g id="mg">
+                  <g transform="translate(200 215) scale(2.8287)" fill="#000">
+                    <LogoPaths />
+                  </g>
+                </g>
+              </mask>
+            </defs>
+            <rect x="-6000" y="-6000" width="13440" height="12900" fill="#F3D5C6" mask="url(#cut)" />
+          </svg>
+          <div className="hero-ui" id="heroUi">
+            <h1 id="h1" className="tagline">
+              Cosmética natural y clean, hecha a mano
+            </h1>
+            <a className="cue" href="#intro" id="cue">
+              <span>descubrí nude</span>
+              <i>
+                <b />
+              </i>
+              <small>deslizá para explorar</small>
             </a>
           </div>
-          <p className="mx-auto mt-5 max-w-xs text-sm text-ink/75 sm:max-w-none">
-            20% off pagando con transferencia · {mpHabilitado ? '3 cuotas sin interés · ' : ''}envíos a
-            todo el país.
-          </p>
-        </div>
-      </section>
+          <div className="final" id="heroFinal" aria-hidden="true">
+            <p className="display">
+              {[['la', 0], ['evolución', 1]].map(([w, i]) => (
+                <span key={w} className="w" style={{ ['--i' as string]: i }}>
+                  {w}
+                </span>
+              )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, ' ', el] : [el]), [])}
+              <br />
+              {[['en', 2], ['el', 3], ['cuidado', 4], ['personal', 5]].map(([w, i]) => (
+                <span key={w} className="w" style={{ ['--i' as string]: i }}>
+                  {Number(i) >= 4 ? <em>{w}</em> : w}
+                </span>
+              )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, ' ', el] : [el]), [])}
+            </p>
+          </div>
+        </section>
+      </div>
 
-      <section className="bg-bg py-16 md:py-24">
-        <div className="container max-w-3xl text-center">
-          <p className="font-heading text-2xl leading-snug text-charcoal md:text-3xl">
-            NUDE es cosmética clean argentina: cosmética natural hecha a mano por Soledad, en
-            pequeños lotes en Mendiolaza (Córdoba), con envíos a todo el país. Cada activo va con su nombre: niacinamida al 5%, bakuchiol, ácido
-            hialurónico, péptidos. Sin parabenos.
-          </p>
-        </div>
-      </section>
-
-      <section className="bg-soft py-16 md:py-24">
-        <div className="container">
-          <h2 className="text-center text-3xl md:text-5xl mb-10 md:mb-14">¿Por qué cosmética clean?</h2>
-          <ul className="grid gap-6 md:grid-cols-3 lg:gap-10">
-            {porQueClean.map((item) => (
-              <li key={item.titulo} className="rounded-lg bg-bg/60 p-8 text-center shadow-card">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-cream">
-                  <svg
-                    aria-hidden="true"
-                    className="h-7 w-7 text-terracotta"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.25}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    {item.icono}
-                  </svg>
-                </div>
-                <h3 className="text-2xl mb-3">{item.titulo}</h3>
-                <p className="text-sm leading-relaxed text-muted-ink">{item.texto}</p>
+      <section className="intro scr" id="intro" aria-labelledby="h-intro">
+        <div className="wrap intro-g">
+          <div>
+            <p className="eyebrow">Clean · natural · hecha a mano</p>
+            <h2 id="h-intro">
+              simple, pero <em>efectiva.</em>
+            </h2>
+            <p className="lead">
+              Cosmética natural hecha a mano por Soledad, en pequeños lotes, con activos que tienen
+              nombre. Cuidar tu piel no es sumar productos: es elegir los correctos, en orden.
+            </p>
+            <div className="ctas">
+              <Link className="nbtn" href={urls.productos}>
+                Ver productos
+              </Link>
+              <a className="nbtn ghost" href="#rutina">
+                Armá tu rutina
+              </a>
+            </div>
+          </div>
+          <ul className="benef" aria-label="Por qué NUDE">
+            {[
+              ['Sin parabenos', 'Fórmulas clean, sin parabenos.'],
+              ['Activos con nombre', 'Niacinamida al 5%, vitamina C estable, ácido hialurónico, bakuchiol.'],
+              ['Hecho a mano', 'En pequeños lotes, en Mendiolaza, Córdoba.'],
+              [
+                'Envíos a todo el país',
+                `${pct}% off con transferencia${mpHabilitado ? ' o 3 cuotas sin interés' : ''}.`,
+              ],
+            ].map(([t, d], i) => (
+              <li key={t}>
+                <span className="n">
+                  <span className="dot" />0{i + 1}
+                </span>
+                <h3>{t}</h3>
+                <p>{d}</p>
               </li>
             ))}
           </ul>
-          <p className="mx-auto mt-10 max-w-prose text-center text-ink/80">
-            Una rutina armada en orden: agua micelar → contorno de ojos → sérum → crema →
-            protector solar.
-          </p>
         </div>
       </section>
 
-      <section className="bg-bg py-16 md:py-24">
-        <div className="container">
-          <h2 className="text-center text-3xl md:text-5xl mb-10 md:mb-14">Por dónde empezar</h2>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {destacados.map((p) => (
-              <ProductCard key={p.slug} producto={p} />
+      <section className="band scr" id="tienda" aria-labelledby="h-shop">
+        <div className="wrap">
+          <div className="shop-hd">
+            <p className="eyebrow">Esenciales que se vuelven favoritos</p>
+            <h2 id="h-shop">
+              encontrá lo que <em>tu piel</em> necesita
+            </h2>
+          </div>
+          <div className="chips" role="group" aria-label="Filtrar por necesidad" id="chips">
+            {necesidades.map((n, i) => (
+              <button key={n.id} type="button" className="chip" data-k={n.id} aria-pressed={i === 0}>
+                {n.nombre}
+              </button>
+            ))}
+          </div>
+          <ul className="rail" id="rail" aria-live="polite">
+            {enCarril.map(({ p, necesidades: ns }) => (
+              <li key={p.slug} className="pcard" data-n={ns.join(' ')} hidden={!ns.includes('esenciales')}>
+                <div className="ph">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={miniatura(p.imagenes[0], 480)}
+                    alt=""
+                    width={480}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <AddButton p={p} />
+                </div>
+                <Link className="nm" href={urls.producto(p.slug)}>
+                  {p.nombre}
+                </Link>
+                <p>{p.tamano ? `${p.tamano}` : p.categoria === 'sets' ? 'Kit' : ''}</p>
+                <div className="pr">
+                  <span className="price">{formatARS(p.precio)}</span>
+                  <small className="price">{formatARS(transf(p.precio))} con transferencia</small>
+                </div>
+              </li>
             ))}
           </ul>
-          <div className="mt-12 text-center">
-            <Link href={urls.productos} className="btn-outline">
-              Ver todos los productos →
+          <div className="shop-ft">
+            <Link className="nlink" href={urls.productos}>
+              Ver todos los productos
+            </Link>
+            <div className="arrows">
+              <button type="button" aria-label="Anterior" id="prev">
+                ←
+              </button>
+              <button type="button" aria-label="Siguiente" id="next">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="cats scr" aria-label="Categorías">
+        <div className="wrap cats-box" id="cats">
+          <ul>
+            {categoriasHome.map((c, i) => (
+              <li key={c.id}>
+                <Link href={`${urls.productos}#${c.id}`} data-c={i}>
+                  {c.nombre}
+                  <sup>{String(cuenta(c.id)).padStart(2, '0')}</sup>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {categoriasHome.flatMap((c, g) =>
+            c.fotos.map((f) => (
+              <figure key={f.src} className={`float ${f.tam} ${f.pos}`} data-g={g}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={miniatura(f.src, 480)} alt="" loading="lazy" decoding="async" />
+                <span>{f.label}</span>
+              </figure>
+            )),
+          )}
+        </div>
+      </section>
+
+      <section className="ritual scr" id="rutina" aria-labelledby="h-rut">
+        <div className="px calm" data-px="">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={miniatura('/img/productos/crema-facial-porcelain/02.webp', 768)} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div className="wrap">
+          <div className="ritual-hd glass">
+            <p className="eyebrow">Tu ritual de cada día</p>
+            <h2 id="h-rut">
+              tu rutina <em>en orden</em>
+            </h2>
+            <p>Cinco pasos, de la limpieza al protector. Sumá solo lo que te falta.</p>
+          </div>
+          <ol className="steps">
+            {rutina.map((s, i) => {
+              const p = s.slug ? porSlug(s.slug) : undefined;
+              return (
+                <li key={s.nombre} className="step glass">
+                  <span className="num">0{i + 1}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={miniatura(p ? p.imagenes[0] : '/img/productos/oleo-corporal-autobronceante/02.webp', 480)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="info">
+                    <h3>{p ? <Link href={urls.producto(p.slug)}>{s.nombre}</Link> : s.nombre}</h3>
+                    <p className="desc">{s.texto}</p>
+                    <div className="when">
+                      {s.dia ? <span className="d">Día</span> : null}
+                      {s.noche ? <span className="nn">Noche</span> : null}
+                    </div>
+                  </div>
+                  <div className="row">
+                    {p ? (
+                      <>
+                        <span className="price">{formatARS(p.precio)}</span>
+                        <AddButton p={p} />
+                      </>
+                    ) : (
+                      <span className="text-xs">Todos los días</span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="ritual-ft">
+            <a className="nbtn glass" href="#kit">
+              Llevá la rutina completa
+            </a>
+            <Link className="nbtn glass" href={urls.productos}>
+              Ver todos los productos
             </Link>
           </div>
         </div>
       </section>
-    </>
+
+      {kit ? (
+        <section className="kit scr" id="kit" aria-labelledby="h-kit">
+          <div className="split-bg" />
+          <div className="split-img">
+            <div className="px" data-px="0.08">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={miniatura(kit.imagenes[0], 768)}
+                alt="Kit Facial New Skin: agua micelar, sérum, contorno de ojos y crema"
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: '50% 60%' }}
+              />
+            </div>
+          </div>
+          <div className="wrap split">
+            <div className="kit-txt">
+              <p className="eyebrow">Kit destacado</p>
+              <h2 id="h-kit">
+                kit facial <em>new skin</em>
+              </h2>
+              <ul>
+                {kitIncluye.map((x) => (
+                  <li key={x.slug}>
+                    <span className="dot" />
+                    {x.nombre}
+                  </li>
+                ))}
+              </ul>
+              <div className="kit-buy">
+                <div>
+                  <span className="price">{formatARS(kit.precio)}</span>
+                  <p>{formatARS(transf(kit.precio))} con transferencia</p>
+                  {mpHabilitado ? <p style={{ marginTop: 4 }}>3 cuotas sin interés</p> : null}
+                </div>
+                {kit.disponible ? (
+                  <button
+                    type="button"
+                    className="nbtn light"
+                    data-add={kit.slug}
+                    data-nombre={kit.nombre}
+                    data-precio={kit.precio}
+                  >
+                    Comprar el kit
+                  </button>
+                ) : null}
+                <Link className="kit-more" href={urls.producto(kit.slug)}>
+                  Ver detalle del kit
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="band scr" id="activos" aria-labelledby="h-act">
+        <div className="wrap">
+          <div className="statement">
+            <p className="eyebrow">Activos con nombre</p>
+            <h2 id="h-act">
+              del rostro al cuerpo, fórmulas simples con ingredientes <em>que tu piel entiende.</em>
+            </h2>
+            <p className="lead">Cada producto dice qué tiene y, cuando corresponde, en qué cantidad. Sin parabenos.</p>
+            <div className="swatch">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={miniatura('/img/productos/crema-facial-porcelain/01.webp', 480)} alt="" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <ul className="acts">
+            {activosHome.map((a) => (
+              <li key={a.nombre}>
+                <h3>{a.nombre}</h3>
+                <p>{a.texto}</p>
+                <small>
+                  <span className="dot" />
+                  {a.productos}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="reviews scr" id="resenas" aria-labelledby="h-rev">
+        <div className="px calm" data-px="">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={miniatura('/img/productos/crema-corporal-velvet/04.webp', 768)} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div className="wrap">
+          <div className="rev-hd glass">
+            <div>
+              <p className="eyebrow">Lo que dicen de NUDE</p>
+              <h2 id="h-rev">
+                mensajes <em>reales</em>
+              </h2>
+            </div>
+            <div className="rev-nav">
+              <span id="revCount">
+                01 / {String(resenas.length + 1).padStart(2, '0')}
+              </span>
+              <button type="button" id="revPrev" aria-label="Mensaje anterior">
+                ←
+              </button>
+              <button type="button" id="revNext" aria-label="Mensaje siguiente">
+                →
+              </button>
+            </div>
+          </div>
+          <div className="rev-track" id="revTrack" tabIndex={0} aria-label="Mensajes de clientas, deslizá para ver más">
+            {resenas.map((r) => (
+              <article key={r.nombre + r.texto} className="rev glass">
+                <p className="src">
+                  <span className="dot" />
+                  Mensaje por {r.origen}
+                </p>
+                <blockquote>“{r.texto}”</blockquote>
+                <div className="rev-ft">
+                  <span>{r.nombre}</span>
+                  <span>{r.producto}</span>
+                </div>
+              </article>
+            ))}
+            <article className="rev glass cta">
+              <h3>
+                tu experiencia <em>también cuenta</em>
+              </h3>
+              <p>Si ya probaste NUDE, contanos cómo te fue: tu mensaje puede ser el próximo.</p>
+              <a
+                className="nbtn"
+                data-wa-ubicacion="home_resenas"
+                href={waLink(waMessages.generica)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Contanos
+              </a>
+            </article>
+          </div>
+          <div className="rev-bar">
+            <i id="revBar" />
+          </div>
+        </div>
+      </section>
+
+      <section className="dc scr" aria-labelledby="h-ig">
+        <div className="wrap">
+          <div className="mosaic">
+            <a className="big" href={insta} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={miniatura(mosaico.grande.src, 768)} alt={mosaico.grande.alt} loading="lazy" decoding="async" />
+            </a>
+            <div className="tile peach">
+              <p className="eyebrow">Tu ritual de cada día</p>
+              <h2 id="h-ig">
+                daily care <em>routine</em>
+              </h2>
+            </div>
+            {mosaico.fotos.slice(0, 2).map((f) => (
+              <a key={f.src} href={insta} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={miniatura(f.src, 480)} alt={f.alt} loading="lazy" decoding="async" />
+              </a>
+            ))}
+            <div className="tile terra">
+              <p className="t">
+                menos pasos,
+                <br />
+                <em>más piel.</em>
+              </p>
+            </div>
+            {mosaico.fotos.slice(2, 4).map((f) => (
+              <a key={f.src} href={insta} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={miniatura(f.src, 480)} alt={f.alt} loading="lazy" decoding="async" />
+              </a>
+            ))}
+            <div className="tile white">
+              <p className="t">
+                enjoy <em>where you are.</em>
+              </p>
+              <a className="nlink" href={insta} target="_blank" rel="noopener noreferrer">
+                @{site.contact.instagram}
+              </a>
+            </div>
+            {mosaico.fotos.slice(4).map((f) => (
+              <a key={f.src} href={insta} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={miniatura(f.src, 480)} alt={f.alt} loading="lazy" decoding="async" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="band scr" id="faq" aria-labelledby="h-faq">
+        <div className="wrap faq">
+          <aside>
+            <p className="eyebrow">Ayuda</p>
+            <h2 id="h-faq">
+              preguntas <em>frecuentes</em>
+            </h2>
+            <p>
+              ¿Otra duda?{' '}
+              <a
+                data-wa-ubicacion="home_faq"
+                href={waLink(waMessages.generica)}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--acqua-ink)' }}
+              >
+                Escribinos por WhatsApp
+              </a>
+            </p>
+          </aside>
+          <div id="faqList">
+            {faq.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+            <Link className="nbtn" href={urls.cambios} style={{ marginTop: 36 }}>
+              Cambios y devoluciones
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="close scr" id="nosotras" aria-labelledby="h-nl">
+        <div className="split-bg" />
+        <div className="split-img">
+          <div className="px" data-px="">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={miniatura('/img/productos/oleo-corporal-autobronceante/02.webp', 768)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+        <div className="wrap split">
+          <div className="close-txt">
+            <p className="eyebrow">Comunidad NUDE</p>
+            <h2 id="h-nl">
+              sumate <em>al ritual</em>
+            </h2>
+            <p>Rutinas, lanzamientos y novedades en Instagram. Y para lo que necesites, Soledad te responde por WhatsApp.</p>
+            <div className="ctas">
+              <a className="nbtn light" href={insta} target="_blank" rel="noopener noreferrer">
+                Seguinos en Instagram
+              </a>
+              <a
+                className="nbtn light"
+                data-wa-ubicacion="home"
+                href={waLink(waMessages.generica)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Escribinos por WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <a
+        className="wa off"
+        id="waFloat"
+        data-wa-ubicacion="home_flotante"
+        href={waLink(waMessages.generica)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escribinos por WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5.1.1 1.7 2.6 4.1 3.7 1.5.6 2.1.7 2.9.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3z" />
+        </svg>
+      </a>
+      <div className="toast" id="toast" role="status" aria-live="polite">
+        <span className="dot" />
+        <span id="toastTxt">Agregado al carrito</span>
+        <Link href={urls.carrito}>Ver carrito</Link>
+      </div>
+      <HomeFx />
+    </div>
   );
 }

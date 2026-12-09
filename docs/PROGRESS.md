@@ -579,3 +579,29 @@ Un pedido `pagado`, `revisar` o `reembolsado` no vuelve a `cancelado` ni a `paga
 - 2026-11-10 · `payer` lleva email (obligatorio para Checkout Pro) y `first_name` con el nombre tal como lo escribió la clienta; nada más.
 - 2026-11-10 · `docs/guia-soledad.md` no cambió.
 
+
+## Diseño nuevo de Coti (2026-12-09)
+Rama `claude/project-thread-8jq5vq`. Home completa del artifact de Coti + paleta, tipografía, header y pie en todo el sitio. Catálogo, fichas, carrito y checkout no cambian de lógica: toman el diseño por los tokens.
+
+| Check | Resultado |
+|---|---|
+| `verify.sh` | ✅ PASS=26 FAIL=0 SKIP=3 (kw_coverage, copy_lint y e2e remoto, igual que antes) |
+| Lighthouse mobile home (local) | ✅ LCP 2,43 s · CLS 0 · perf 94. `main` medido en la misma máquina: 2,11–2,56 s |
+| Contraste botón principal | ✅ 5,24:1 (terracota #9E5A47) · hover tinta 14,5:1 |
+| e2e hero + "+" de la home | ✅ `tests/e2e/home-hero.spec.ts` reescrito para el hero nuevo |
+
+### Decisiones (tomadas sin consultar)
+- Montserrat variable con next/font; la itálica va aparte y sin precarga. La frase del hero y la intro entran al layout recién al scrollear: si no, la itálica se descargaba antes del primer pintado y el LCP mobile daba 2,7 s.
+- La foto del hero ocupa toda la pantalla y Chrome no la cuenta para el LCP (la toma como fondo): el LCP es el texto de la barra de avisos.
+- Secciones de abajo con `content-visibility: auto`: la primera carga solo calcula el hero.
+- No se copió el scroll con inercia del prototipo (secuestra la rueda y pelea con trackpads) ni la cortina al saltar entre secciones.
+- Textos del diseño ajustados a las reglas: sin "envío gratis desde $100.000", sin "más vendido", "Acné y poros" → "Poros", sin "libre de tóxicos"/"activos biotecnológicos" (sin fuente) → "Sin parabenos" y "Activos con nombre", cuotas solo con MP encendido, activos con el texto de las fichas.
+- Sin newsletter (no hay dónde guardar los mails): el cierre manda a Instagram y WhatsApp. Sin buscador ni "mi cuenta".
+- Los links a rutinas.html y faqs.html del prototipo van a secciones de la home (#rutina, #faq).
+- Fotos: las del artifact no están accesibles; se usan fotos reales de producto. El hero sale de `oleo-corporal-autobronceante/03` (`scripts/hero-diseno.mjs`).
+- Mobile: la barra de avisos solo en la home, para que la compra de las fichas siga entrando sin scroll en 360×740.
+- Se arreglaron 2 e2e que ya fallaban en `main` porque Soledad renombró el producto a «Serum Multi-Active».
+
+### Pendiente
+- Fotos originales de Coti (hero y playa) en alta.
+- Confirmar que los 7 mensajes de clientas son reales y se pueden publicar con nombre.

@@ -52,7 +52,7 @@ test('ficha → carrito → «Enviar pedido por WhatsApp» con el total', async 
   const texto = new URL(href!).searchParams.get('text') ?? '';
   expect(texto).toBe(esperado.texto);
   expect(texto).toContain(pesos(esperado.totalTransferencia));
-  expect(texto).toContain('2 × Serum Multi Active');
+  expect(texto).toContain(`2 × ${productos.find((p) => p.slug === SLUG)!.nombre}`);
   await expect(page.getByTestId('total-carrito')).toHaveText(formatARS(esperado.totalTransferencia));
   console.log(`[e2e] wa.me con total ${pesos(esperado.totalTransferencia)}`);
 });

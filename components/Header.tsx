@@ -2,16 +2,13 @@ import Link from 'next/link';
 import { urls } from '@/lib/urls';
 import { Logo } from './Logo';
 import { CartCount } from './CartCount';
-
-// Flag de build de Mercado Pago (next.config.mjs). Va en cada archivo, no importado: así el
-// minificador borra del bundle los textos de MP cuando está apagado.
-const mpHabilitado = process.env.NEXT_PUBLIC_MP_HABILITADO === '1';
+import { BarClose } from './BarClose';
 
 const nav = [
   { href: urls.productos, label: 'Productos' },
-  { href: '/#rutina', label: 'Rutina' },
+  { href: '/#rutina', label: 'Rutinas' },
   { href: '/#activos', label: 'Ingredientes' },
-  { href: '/#faq', label: 'Preguntas' },
+  { href: '/#faq', label: 'FAQs' },
 ];
 
 // Header de vidrio, fijo arriba: barra de avisos + navegación · logo centrado · carrito.
@@ -19,11 +16,11 @@ const nav = [
 export function Header() {
   return (
     <header id="hdr" className="hdr-glass fixed inset-x-0 top-0 z-[80] text-ink">
-      <p className="hdr-bar bg-peach/60 px-4 py-[9px] text-center text-[11px] leading-4 tracking-[0.08em]">
-        20% off pagando con transferencia
-        {mpHabilitado ? ' · 3 cuotas sin interés' : ''}
-        <span className="hidden sm:inline"> · Envíos a todo el país</span>
-      </p>
+      {/* Texto exacto del diseño de Coti. Ojo: "3 cuotas" se muestra aunque Mercado Pago esté apagado
+          (pendiente de revisar con Fede, ver PR). */}
+      <div className="hdr-bar relative bg-peach/55 px-12 py-[9px] text-center text-[11px] leading-4 tracking-[0.08em]">
+        20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país <BarClose />
+      </div>
       <div className="container grid h-16 grid-cols-[auto_1fr_auto] items-center min-[861px]:h-[76px] min-[861px]:grid-cols-[1fr_auto_1fr]">
         <nav aria-label="Principal" className="hidden min-[861px]:block">
           <ul className="flex gap-[30px]">
@@ -71,11 +68,24 @@ export function Header() {
           <Logo className="block h-[26px] w-auto min-[861px]:h-7" />
         </Link>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-1">
+          {/* Buscar y Mi cuenta: están en el diseño pero todavía no hacen nada (pendiente, ver PR). */}
+          <button type="button" aria-label="Buscar" className="relative grid h-11 w-11 place-items-center rounded-full border-0 bg-transparent hover:bg-white/15">
+            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+          </button>
+          <button type="button" aria-label="Mi cuenta" className="relative grid h-11 w-11 place-items-center rounded-full border-0 bg-transparent hover:bg-white/15">
+            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
+              <circle cx="12" cy="8.5" r="4" />
+              <path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6" />
+            </svg>
+          </button>
           <Link
             href={urls.carrito}
             aria-label="Ver carrito"
-            className="relative grid h-11 w-11 place-items-center rounded-full no-underline hover:bg-white/40 hover:no-underline"
+            className="relative grid h-11 w-11 place-items-center rounded-full no-underline hover:bg-white/15 hover:no-underline"
           >
             <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
               <path d="M5 8h14l-1.2 12H6.2z" />

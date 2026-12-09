@@ -10,8 +10,6 @@ import { eventoEcommerce, itemGA } from '@/lib/analytics';
 //  · filtros por necesidad, flechas del carril y de los mensajes, fotos de categorías
 //  · "+" agrega al carrito (misma clave y formato que la ficha) con aviso abajo
 // Con "reducir movimiento" no hay animaciones de scroll.
-// No se copió el scroll con inercia del prototipo (secuestra la rueda del mouse y pelea con los
-// trackpads) ni la cortina al saltar entre secciones.
 
 const KEY = 'nude.carrito.v1';
 
@@ -78,26 +76,32 @@ export function HomeFx() {
         toastTxt.textContent = `${nombre} · agregado al carrito`;
         toast.classList.add('on');
         clearTimeout(tm);
-        tm = setTimeout(() => toast.classList.remove('on'), 3200);
+        tm = setTimeout(() => toast.classList.remove('on'), 2200);
       }
     });
 
     // --- Filtros por necesidad + flechas del carril ---
     const chips = $('#chips');
     const rail = $('#rail');
+    const live = $('#live');
     if (chips && rail) {
       on(chips, 'click', (e) => {
         const b = (e.target as Element).closest('.chip') as HTMLElement | null;
         if (!b) return;
         const k = b.dataset.k || '';
-        $$('.chip', chips).forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+        $$('.chip', chips).forEach((c) => c.setAttribute('aria-selected', String(c === b)));
         rail.style.opacity = '0';
         setTimeout(() => {
+          let n = 0;
           $$('.pcard', rail).forEach((c) => {
-            c.hidden = !(c.dataset.n || '').split(' ').includes(k);
+            c.hidden = !(c.dataset.t || '').split(' ').includes(k);
+            if (!c.hidden) n++;
           });
+          // "Más vendido" solo en la primera tarjeta de "Más vendidos", como el prototipo.
+          $$('.badge-mas', rail).forEach((x) => (x.hidden = k !== 'mas'));
           rail.scrollLeft = 0;
           rail.style.opacity = '1';
+          if (live) live.textContent = `${n} productos para ${b.textContent}`;
         }, 150);
       });
       const paso = (d: number) => {
@@ -108,6 +112,22 @@ export function HomeFx() {
       const next = $('#next');
       if (prev) on(prev, 'click', () => paso(-1));
       if (next) on(next, 'click', () => paso(1));
+      on(rail, 'keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        if (k === 'ArrowRight') paso(1);
+        if (k === 'ArrowLeft') paso(-1);
+      });
+    }
+
+    // --- Newsletter (igual que el prototipo: todavía no guarda el mail en ningún lado) ---
+    const nl = $<HTMLFormElement>('#nl');
+    const nlmsg = $('#nlmsg');
+    if (nl && nlmsg) {
+      on(nl, 'submit', (e) => {
+        e.preventDefault();
+        const v = ($<HTMLInputElement>('#mail')?.value || '').trim();
+        nlmsg.textContent = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '¡Listo! Ya sos parte.' : 'Revisá tu mail: falta algo.';
+      });
     }
 
     // --- Categorías: fotos al pasar el mouse ---
@@ -343,6 +363,130 @@ export function HomeFx() {
     }, { passive: true });
     on(window, 'resize', tick);
     tick();
+
+    // --- Salto a secciones lejanas: cortina con el logo en vez de recorrer todo ---
+    const J = $('#jump');
+    const root = document.documentElement;
+    const topOf = (el: HTMLElement) => {
+      let y = 0;
+      let n: HTMLElement | null = el;
+      while (n) {
+        y += n.offsetTop;
+        n = n.offsetParent as HTMLElement | null;
+      }
+      return y;
+    };
+    const irA = (el: HTMLElement) => {
+      root.style.scrollBehavior = 'auto';
+      scrollTo(0, Math.max(0, topOf(el) - (el.classList.contains('scr') ? 0 : 90)));
+      requestAnimationFrame(() => (root.style.scrollBehavior = ''));
+    };
+    const revelar = () => {
+      if (!J) return;
+      J.classList.remove('on');
+      root.classList.remove('jumping');
+      J.classList.add('out');
+      setTimeout(() => J.classList.remove('out'), 1300);
+    };
+    on(document, 'click', (e) => {
+      if (e.defaultPrevented || !J) return;
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a) return;
+      const id = (a.getAttribute('href') || '').slice(1);
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      if (Math.abs(topOf(el) - scrollY) < innerHeight * 1.5) return;
+      e.preventDefault();
+      history.pushState(null, '', `#${id}`);
+      mostrarIntro();
+      if (RM) return irA(el);
+      J.classList.remove('out');
+      J.classList.add('on');
+      setTimeout(() => {
+        irA(el);
+        setTimeout(revelar, 420);
+      }, 650);
+    });
+    if (root.classList.contains('jumping')) {
+      const el = document.getElementById(location.hash.slice(1));
+      mostrarIntro();
+      const run = () => {
+        if (el) irA(el);
+        setTimeout(() => {
+          if (el) irA(el);
+          revelar();
+        }, 1100);
+      };
+      if (document.readyState === 'complete') run();
+      else on(window, 'load', run);
+    }
+
+    // --- Scroll suave con inercia + secciones que se acomodan (solo mouse/trackpad en desktop) ---
+    if (!RM && matchMedia('(pointer:fine)').matches) {
+      let cur = scrollY;
+      let tgt = scrollY;
+      let corre = false;
+      let lock = false;
+      let idle: ReturnType<typeof setTimeout> | undefined;
+      const max = () => root.scrollHeight - innerHeight;
+      const pts = () => {
+        const arr = [0];
+        if (tr) arr.push(tr.offsetTop + tr.offsetHeight - innerHeight);
+        $$('.scr').forEach((el) => arr.push(topOf(el)));
+        return arr.filter((v) => v >= 0 && v <= max()).sort((x, y) => x - y);
+      };
+      const paso2 = () => {
+        cur += (tgt - cur) * 0.075;
+        if (Math.abs(tgt - cur) < 0.5) cur = tgt;
+        lock = true;
+        scrollTo({ top: cur, behavior: 'instant' as ScrollBehavior });
+        lock = false;
+        if (cur !== tgt) requestAnimationFrame(paso2);
+        else corre = false;
+      };
+      const ir2 = () => {
+        if (!corre) {
+          corre = true;
+          requestAnimationFrame(paso2);
+        }
+      };
+      const scrolleable = (el: Element | null) => {
+        for (let n = el; n && n !== document.body; n = n.parentElement) {
+          const cs = getComputedStyle(n);
+          if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight) return true;
+        }
+        return false;
+      };
+      on(
+        window,
+        'wheel',
+        (ev) => {
+          const e = ev as WheelEvent;
+          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrolleable(e.target as Element) || root.classList.contains('jumping')) return;
+          e.preventDefault();
+          let d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
+          d = Math.max(-160, Math.min(160, d)) * 0.55;
+          if (!corre) cur = scrollY;
+          tgt = Math.max(0, Math.min(max(), tgt + d));
+          ir2();
+          clearTimeout(idle);
+          idle = setTimeout(() => {
+            const p = pts();
+            const cerca = p.reduce((a, b) => (Math.abs(b - tgt) < Math.abs(a - tgt) ? b : a), p[0]);
+            if (Math.abs(cerca - tgt) < innerHeight * 0.28) {
+              tgt = cerca;
+              ir2();
+            }
+          }, 160);
+        },
+        { passive: false },
+      );
+      on(window, 'scroll', () => {
+        if (!lock && !corre) cur = tgt = scrollY;
+      }, { passive: true });
+      on(window, 'resize', () => (cur = tgt = scrollY));
+      limpiar.push(() => clearTimeout(idle));
+    }
 
     return () => {
       limpiar.forEach((f) => f());

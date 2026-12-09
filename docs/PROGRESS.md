@@ -580,28 +580,36 @@ Un pedido `pagado`, `revisar` o `reembolsado` no vuelve a `cancelado` ni a `paga
 - 2026-11-10 · `docs/guia-soledad.md` no cambió.
 
 
-## Diseño nuevo de Coti (2026-12-09)
-Rama `claude/project-thread-8jq5vq`. Home completa del artifact de Coti + paleta, tipografía, header y pie en todo el sitio. Catálogo, fichas, carrito y checkout no cambian de lógica: toman el diseño por los tokens.
+## Diseño nuevo de Coti (2026-12-09) · segunda pasada: idéntico al artifact
+Rama `claude/project-thread-8jq5vq`. Fede pidió que la web sea **idéntica** al diseño de Coti (textos,
+fotos, íconos, animaciones, header y pie) y que de la web vieja solo se usen los sistemas (carrito,
+cobro, WhatsApp, panel, precios del catálogo, analytics). Lo que choque con las reglas del repo se
+marca y se revisa después; no se cambia ahora.
 
 | Check | Resultado |
 |---|---|
-| `verify.sh` | ✅ PASS=26 FAIL=0 SKIP=3 (kw_coverage, copy_lint y e2e remoto, igual que antes) |
-| Lighthouse mobile home (local) | ✅ LCP 2,43 s · CLS 0 · perf 94. `main` medido en la misma máquina: 2,11–2,56 s |
-| Contraste botón principal | ✅ 5,24:1 (terracota #9E5A47) · hover tinta 14,5:1 |
-| e2e hero + "+" de la home | ✅ `tests/e2e/home-hero.spec.ts` reescrito para el hero nuevo |
+| `verify.sh` | ❌ PASS=23 FAIL=3 SKIP=3. Los 3 FAIL vienen del texto "3 cuotas sin interés" del diseño con MP apagado (choque aceptado, ver abajo) |
+| Lighthouse mobile home (local) | ✅ en el gate; mediciones sueltas 2,58–2,66 s: al borde. Re-medir con las fotos reales |
+| e2e hero + "+" de la home | ✅ `tests/e2e/home-hero.spec.ts` ajustado: el H1 es la frase que aparece al abrirse el calado |
 
-### Decisiones (tomadas sin consultar)
-- Montserrat variable con next/font; la itálica va aparte y sin precarga. La frase del hero y la intro entran al layout recién al scrollear: si no, la itálica se descargaba antes del primer pintado y el LCP mobile daba 2,7 s.
-- La foto del hero ocupa toda la pantalla y Chrome no la cuenta para el LCP (la toma como fondo): el LCP es el texto de la barra de avisos.
-- Secciones de abajo con `content-visibility: auto`: la primera carga solo calcula el hero.
-- No se copió el scroll con inercia del prototipo (secuestra la rueda y pelea con trackpads) ni la cortina al saltar entre secciones.
-- Textos del diseño ajustados a las reglas: sin "envío gratis desde $100.000", sin "más vendido", "Acné y poros" → "Poros", sin "libre de tóxicos"/"activos biotecnológicos" (sin fuente) → "Sin parabenos" y "Activos con nombre", cuotas solo con MP encendido, activos con el texto de las fichas.
-- Sin newsletter (no hay dónde guardar los mails): el cierre manda a Instagram y WhatsApp. Sin buscador ni "mi cuenta".
-- Los links a rutinas.html y faqs.html del prototipo van a secciones de la home (#rutina, #faq).
-- Fotos: las del artifact no están accesibles; se usan fotos reales de producto. El hero sale de `oleo-corporal-autobronceante/03` (`scripts/hero-diseno.mjs`).
-- Mobile: la barra de avisos solo en la home, para que la compra de las fichas siga entrando sin scroll en 360×740.
-- Se arreglaron 2 e2e que ya fallaban en `main` porque Soledad renombró el producto a «Serum Multi-Active».
+### Qué se copió tal cual
+- Home completa con los textos exactos del artifact, header (barra con ×, Productos/Rutinas/Ingredientes/FAQs, buscar, cuenta, carrito) y pie.
+- Animaciones: calado "nude", secciones apiladas, reveal, parallax, cortina con el logo al saltar a secciones lejanas, scroll suave con inercia en desktop, filtros por necesidad, newsletter.
+- Fotos: `public/img/coti/` con los nombres del artifact. **Hoy son rellenos de color liso**: las fotos no se pueden bajar del artifact. Se reemplazan con el mismo nombre.
+- Se borraron las fotos viejas de relleno (`public/img/diseno/`, `scripts/hero-diseno.mjs`).
 
-### Pendiente
-- Fotos originales de Coti (hero y playa) en alta.
-- Confirmar que los 7 mensajes de clientas son reales y se pueden publicar con nombre.
+### Sistemas que se mantienen (adaptaciones mínimas)
+- Precios desde el catálogo (no los del prototipo), "+" agrega al carrito real, contador real, GA y `data-wa-ubicacion`.
+- Links del prototipo a páginas que no existen (`rutinas.html`, `faqs.html`) → secciones de la home (#rutina, #faq).
+- Ayuda del pie → páginas legales reales.
+
+### Choques con las reglas, a revisar con Fede
+- "3 cuotas sin interés" (barra, beneficios, kit, FAQ) con Mercado Pago apagado → rompe el check de verify.sh y medios-pago.spec.
+- "Envío gratis" > $100.000 y badge "Envío gratis" en el kit: sin dato confirmado.
+- "Más vendido": sin dato de ventas.
+- Newsletter: muestra "¡Listo! Ya sos parte." pero no guarda el mail en ningún lado.
+- Buscar y Mi cuenta: íconos sin función. "Ver consejo" va a #.
+- Claims sin fuente en `seo/catalogo-tiendanube.md`: "libre de tóxicos", "activos biotecnológicos", "cicatrizante", "acné", "apto para pieles sensibles", "resultados reales".
+- Pie sin CUIT (Soledad lo había pedido igual que su tienda).
+- Reseñas con nombres (incluida "Coti"): confirmar que son mensajes reales y publicables.
+- SEO: el H1 pasa a ser "la evolución en el cuidado personal" (antes decía qué vende la tienda).

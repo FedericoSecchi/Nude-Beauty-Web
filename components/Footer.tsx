@@ -17,18 +17,19 @@ export function Footer() {
               <Logo className="block h-[34px] w-auto" />
             </Link>
             <p className="max-w-[30ch] text-muted-ink">
-              Cosmética natural y clean, hecha a mano en pequeños lotes. Activos con nombre. Envíos a
-              todo el país.
+              Cosmética clean, cool &amp; smart. Fórmulas libres de sustancias potencialmente tóxicas, con
+              bases naturales y activos biotecnológicos. Envíos a todo el país.
             </p>
           </div>
           <div>
             <h2 className={titulo}>Explorá</h2>
             <ul className="grid gap-2">
               <li><Link href={urls.productos} className={link}>Productos</Link></li>
-              <li><Link href="/#rutina" className={link}>Rutina</Link></li>
+              <li><Link href="/#rutina" className={link}>Rutinas</Link></li>
               <li><Link href="/#activos" className={link}>Ingredientes</Link></li>
-              <li><Link href="/#faq" className={link}>Preguntas frecuentes</Link></li>
+              <li><Link href="/#faq" className={link}>FAQs</Link></li>
               <li><Link href={`${urls.productos}#sets`} className={link}>Kits y regalos</Link></li>
+              <li><Link href="/#nosotras" className={link}>Nosotras</Link></li>
             </ul>
           </div>
           <div>
@@ -51,7 +52,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className={link}
                 >
-                  WhatsApp {site.contact.whatsapp}
+                  WhatsApp +54 9 351 703-3348
                 </a>
               </li>
               <li>
@@ -68,27 +69,23 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-xs text-muted-ink">
+          {/* Pie legal exacto del diseño de Coti. Saca el CUIT que pidió Soledad (pendiente, ver PR). */}
           <span>
-            {/* Pie legal igual que su tienda (Soledad, 27-10-2026). Sin condición frente al IVA. */}
-            © {new Date().getFullYear()} {site.name} · CUIT {site.legal.cuit} · {site.address.locality},{' '}
-            {site.address.region} · Diseño y desarrollo:{' '}
-            <a href="https://somoskosmos.com/" target="_blank" rel="noopener" className="underline underline-offset-[3px]">
+            © 2026 NUDE Cosmética Clean. · Diseñado y desarrollado por{' '}
+            <a href="https://somoskosmos.com/" target="_blank" rel="noopener" className="underline-offset-[3px]">
               Somos Kosmos
             </a>
           </span>
           <span>
+            Mendiolaza, Córdoba ·{' '}
             <a
               href={site.legal.defensaConsumidorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-[3px]"
+              className="underline-offset-[3px]"
             >
               Defensa de las y los consumidores
-            </a>{' '}
-            ·{' '}
-            <Link href={urls.arrepentimiento} className="underline underline-offset-[3px]">
-              Botón de arrepentimiento
-            </Link>
+            </a>
           </span>
         </div>
       </div>

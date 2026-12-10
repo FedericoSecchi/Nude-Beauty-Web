@@ -131,8 +131,9 @@ if [ -d out ]; then
   # se detectan por hola.json / hey.json / test1.
   sin_sucios() {  # sin_sucios <dir> → falla y lista archivo:línea si encuentra algo
     # Texto de relleno y productos viejos: en el contenido (HTML, JSON, payload RSC). En el JS no,
-    # porque Next trae la palabra "placeholder" (prop de next/image).
-    local bad='Lorem|lorem|test1|barco|placeholder|hola\.json|hey\.json|Sérum Facial Renovador'
+    # porque Next trae la palabra "placeholder" (prop de next/image). El atributo placeholder= de un
+    # <input> (el mail del newsletter) es legítimo: se excluye `placeholder=` y `"placeholder":`.
+    local bad='Lorem|lorem|test1|barco|placeholder([^=\"]|$)|hola\.json|hey\.json|Sérum Facial Renovador'
     # Marcas de dato pendiente: en todo lo que se publica, JS incluido (ahí estaban las de /pedido/).
     local marcas='\[CONFIRMAR|\[REVISAR'
     local hits

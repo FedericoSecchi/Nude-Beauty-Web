@@ -35,7 +35,7 @@ export function CartCount() {
   return (
     <span
       aria-label={`${count} ítems en el carrito`}
-      className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-terracotta text-white text-xs font-medium"
+      className="absolute right-0.5 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-acqua px-1 text-[11px] font-semibold leading-none text-ink"
     >
       {count}
     </span>

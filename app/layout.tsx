@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, DM_Sans } from 'next/font/google';
+import { Montserrat } from 'next/font/google';
 import { BUILD_ID } from '@/lib/build-id';
 import { site } from '@/lib/site';
 import { organizationJsonLd } from '@/lib/jsonld';
@@ -10,19 +10,19 @@ import { GA4 } from '@/components/GA4';
 import { IdentityRedirect } from '@/components/IdentityRedirect';
 import './globals.css';
 
-// Cormorant solo en 400: es el único peso que usan los encabezados y la marca. Un peso estático pesa
-// menos que el archivo variable y la fuente se precarga junto con la foto del hero (LCP).
-const cormorant = Cormorant_Garamond({
+// Montserrat variable (light 200–500 en un solo archivo), servida por next/font desde el propio sitio.
+// La itálica (solo acentos de títulos) va en otra instancia sin precarga: no compite con el hero.
+const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: '400',
   display: 'swap',
-  variable: '--font-cormorant',
+  variable: '--font-montserrat',
 });
-const dmSans = DM_Sans({
+const montserratItalic = Montserrat({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  style: 'italic',
   display: 'swap',
-  variable: '--font-dm-sans',
+  preload: false,
+  variable: '--font-montserrat-italic',
 });
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={site.locale} className={`${cormorant.variable} ${dmSans.variable}`}>
+    <html lang={site.locale} className={`${montserrat.variable} ${montserratItalic.variable}`}>
       <head>
         <meta name="build-id" content={BUILD_ID} />
         <JsonLd data={organizationJsonLd()} id="org-ld" />

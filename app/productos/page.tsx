@@ -50,7 +50,7 @@ export default function ProductosPage() {
           <span> · </span>
           <span>Productos</span>
         </nav>
-        <h1 className="font-heading text-3xl md:text-5xl">
+        <h1 className="text-3xl md:text-[2.8rem]">
           Productos de cosmética natural y clean, hechos a mano
         </h1>
         <p className="mt-4 text-ink/80 max-w-prose">
@@ -71,7 +71,7 @@ export default function ProductosPage() {
       </section>
 
       <section className="container pb-10">
-        <div className="rounded-lg bg-soft p-6 shadow-card md:p-8 max-w-3xl">
+        <div className="rounded-2xl bg-peach/40 p-6 md:p-8 max-w-3xl">
         <h2 className="font-heading text-2xl mb-4">La rutina clean, en orden</h2>
         <ol className="list-decimal list-inside space-y-1 text-ink/80 max-w-prose">
           <li><Link href={urls.producto('agua-micelar-bifasica')} className="link-ghost">Agua Micelar Bifásica</Link> · limpia y desmaquilla.</li>
@@ -88,8 +88,8 @@ export default function ProductosPage() {
       <section className="container pb-24 space-y-14">
         {grupos.map((grupo) => (
           <div key={grupo.id} id={grupo.id} className="scroll-mt-20">
-            <h2 className="font-heading text-3xl mb-6">{grupo.nombre}</h2>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <h2 className="mb-6 text-2xl md:text-[2rem]">{grupo.nombre}</h2>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 md:gap-y-10 xl:grid-cols-4">
               {grupo.items.map((p) => (
                 <ProductCard key={p.slug} producto={p} />
               ))}

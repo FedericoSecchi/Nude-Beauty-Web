@@ -579,3 +579,38 @@ Un pedido `pagado`, `revisar` o `reembolsado` no vuelve a `cancelado` ni a `paga
 - 2026-11-10 · `payer` lleva email (obligatorio para Checkout Pro) y `first_name` con el nombre tal como lo escribió la clienta; nada más.
 - 2026-11-10 · `docs/guia-soledad.md` no cambió.
 
+
+## Diseño nuevo de Coti (2026-12-09) · segunda pasada: idéntico al artifact
+Rama `claude/project-thread-8jq5vq`. Fede pidió que la web sea **idéntica** al diseño de Coti (textos,
+fotos, íconos, animaciones, header y pie) y que de la web vieja solo se usen los sistemas (carrito,
+cobro, WhatsApp, panel, precios del catálogo, analytics). Lo que choque con las reglas del repo se
+marca y se revisa después; no se cambia ahora.
+
+| Check | Resultado |
+|---|---|
+| `verify.sh` | ❌ PASS=22 FAIL=4 SKIP=3. 3 FAIL por el texto "3 cuotas sin interés" del diseño con MP apagado (choque aceptado, ver abajo) y 1 por LCP |
+| Lighthouse mobile home (local, fotos reales) | ⚠️ gate: 2,50 s (falla por milisegundos). 5 corridas sueltas: 1,94–2,65 s, mediana 2,22. `main` daba 2,11–2,56: el piso está en el ruido |
+| e2e hero + "+" de la home | ✅ `tests/e2e/home-hero.spec.ts` ajustado: el H1 es la frase que aparece al abrirse el calado |
+
+### Qué se copió tal cual
+- Home completa con los textos exactos del artifact, header (barra con ×, Productos/Rutinas/Ingredientes/FAQs, buscar, cuenta, carrito) y pie.
+- Animaciones: calado "nude", secciones apiladas, reveal, parallax, cortina con el logo al saltar a secciones lejanas, scroll suave con inercia en desktop, filtros por necesidad, newsletter.
+- Fotos: las originales de Coti (las pasó Fede el 2026-12-09) en `public/img/coti/` y `public/img/coti/p/<slug>.jpg`, recomprimidas sin cambiar tamaño ni encuadre. El hero va en WebP (34 KB en vez de 72 KB) y sin `fetchpriority=high`: no es el LCP y así no le quita ancho de banda al CSS y la fuente.
+- Ojo: varias fotos de Coti son chicas (crema 264 px, agua 265 px, espalda 322 px, scrub 322 px, ojo/pecas/botella-mar 356 px). La de espalda va a media pantalla en "sumate al ritual" y se ve borrosa en desktop. Toalla y vincha usan la misma foto.
+- Se borraron las fotos viejas de relleno (`public/img/diseno/`, `scripts/hero-diseno.mjs`).
+
+### Sistemas que se mantienen (adaptaciones mínimas)
+- Precios desde el catálogo (no los del prototipo), "+" agrega al carrito real, contador real, GA y `data-wa-ubicacion`.
+- Links del prototipo a páginas que no existen (`rutinas.html`, `faqs.html`) → secciones de la home (#rutina, #faq).
+- Ayuda del pie → páginas legales reales.
+
+### Choques con las reglas, a revisar con Fede
+- "3 cuotas sin interés" (barra, beneficios, kit, FAQ) con Mercado Pago apagado → rompe el check de verify.sh y medios-pago.spec.
+- "Envío gratis" > $100.000 y badge "Envío gratis" en el kit: sin dato confirmado.
+- "Más vendido": sin dato de ventas.
+- Newsletter: muestra "¡Listo! Ya sos parte." pero no guarda el mail en ningún lado.
+- Buscar y Mi cuenta: íconos sin función. "Ver consejo" va a #.
+- Claims sin fuente en `seo/catalogo-tiendanube.md`: "libre de tóxicos", "activos biotecnológicos", "cicatrizante", "acné", "apto para pieles sensibles", "resultados reales".
+- Pie sin CUIT (Soledad lo había pedido igual que su tienda).
+- Reseñas con nombres (incluida "Coti"): confirmar que son mensajes reales y publicables.
+- SEO: el H1 pasa a ser "la evolución en el cuidado personal" (antes decía qué vende la tienda).

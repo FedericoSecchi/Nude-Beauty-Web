@@ -243,7 +243,7 @@ export default async function ProductoPage({
         {relacionados.length ? (
           <section className="mt-14">
             <h2 className="font-heading text-3xl mb-6">También te puede gustar</h2>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 xl:grid-cols-4">
               {relacionados.map((r) => (
                 <ProductCard key={r.slug} producto={r} conResumen={false} />
               ))}

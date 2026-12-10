@@ -9,8 +9,8 @@ const config: Config = {
   theme: {
     container: {
       center: true,
-      padding: '1rem',
-      screens: { sm: '640px', md: '768px', lg: '960px', xl: '1120px' },
+      padding: 'max(4vw, 20px)',
+      screens: { sm: '640px', md: '768px', lg: '960px', xl: '1240px' },
     },
     extend: {
       colors: {
@@ -30,6 +30,14 @@ const config: Config = {
         'terracotta-hover': 'hsl(var(--nude-terracotta-hover) / <alpha-value>)',
         charcoal: 'hsl(var(--nude-charcoal) / <alpha-value>)',
         soft: 'hsl(var(--nude-soft) / <alpha-value>)',
+        // Diseño 2026-12 (Coti): durazno, terracotas y acqua para puntos y detalles.
+        peach: 'hsl(var(--nude-peach) / <alpha-value>)',
+        terra: 'hsl(var(--nude-terra) / <alpha-value>)',
+        'terra-d': 'hsl(var(--nude-terra-d) / <alpha-value>)',
+        'terra-ink': 'hsl(var(--nude-terra-ink) / <alpha-value>)',
+        acqua: 'hsl(var(--nude-acqua) / <alpha-value>)',
+        'acqua-ink': 'hsl(var(--nude-acqua-ink) / <alpha-value>)',
+        line: 'hsl(var(--border) / <alpha-value>)',
       },
       fontFamily: {
         heading: ['var(--font-heading)', 'Georgia', 'serif'],

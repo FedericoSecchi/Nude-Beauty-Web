@@ -19,7 +19,7 @@ test('home + ficha + add to cart + carrito muestra el ítem', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/serum/i);
   await page.getByRole('button', { name: /agregá al carrito/i }).click();
   await page.goto('/carrito/');
-  await expect(page.getByText(/Serum Multi Active/i)).toBeVisible();
+  await expect(page.getByText(/Serum Multi-?Active/i)).toBeVisible();
   await expect(page.getByText(/Subtotal/)).toBeVisible();
 });
 

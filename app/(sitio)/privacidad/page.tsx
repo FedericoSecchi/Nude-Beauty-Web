@@ -22,7 +22,7 @@ export default function PrivacidadPage() {
   return (
     <article className="container py-12 max-w-prose">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-ink mb-4">
-        <Link href={urls.home} className="link-ghost">Inicio</Link>
+        <a href={urls.home} className="link-ghost">Inicio</a>
         <span> · </span>
         <span>Privacidad</span>
       </nav>

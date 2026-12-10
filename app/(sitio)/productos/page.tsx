@@ -46,7 +46,7 @@ export default function ProductosPage() {
 
       <section className="container pt-10 pb-14">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-ink mb-4">
-          <Link href={urls.home} className="link-ghost">Inicio</Link>
+          <a href={urls.home} className="link-ghost">Inicio</a>
           <span> · </span>
           <span>Productos</span>
         </nav>

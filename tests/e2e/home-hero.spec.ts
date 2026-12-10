@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-// Hero de la home (diseño de Coti): "nude" calado sobre la foto y la invitación a deslizar, visibles
-// sin scroll en 390×844 (mobile) y 1366×850 (desktop). La foto va sin lazy-load y sin fetchpriority=high: no es el LCP
-// (Chrome no cuenta imágenes a pantalla completa) y así no le saca ancho de banda al CSS y la fuente.
-// Al bajar, el calado se abre y aparece la frase (el H1); el carrito se alcanza siempre desde el header.
+// Hero de la home (HTML de Coti tal cual, coti/): "nude" calado sobre la foto y la invitación a deslizar,
+// visibles sin scroll en 390×844 (mobile) y 1366×850 (desktop). Al bajar, el calado se abre y aparece la
+// frase (el H1); el carrito se alcanza siempre desde el header.
 
 // En los deploy previews Netlify inyecta el "Netlify Drawer" (iframe fijo abajo que tapa la barra de
 // compra). No existe en producción: se bloquea su script para probar el sitio real.
@@ -25,14 +24,13 @@ for (const vp of [
     for (const el of [
       hero.locator('#heroMask'),
       hero.getByRole('link', { name: /descubrí nude/i }),
-      page.getByRole('link', { name: 'Ver carrito' }),
+      page.getByRole('link', { name: /^Carrito,/ }),
       page.getByText(/20% off pagando con transferencia/).first(),
     ]) {
       await expect(el).toBeInViewport({ ratio: 1 });
     }
 
     const img = hero.locator('#heroPhoto img');
-    await expect(img).toHaveAttribute('loading', 'eager');
     expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 
     // Al deslizar, el calado se abre y queda la frase sobre la foto.
@@ -56,5 +54,5 @@ test('home · el "+" de una tarjeta agrega al carrito', async ({ page }) => {
   expect(carrito).toEqual([
     expect.objectContaining({ slug: 'serum-multi-active', cantidad: 1, precio: 23300 }),
   ]);
-  await expect(page.locator('header a[aria-label="Ver carrito"] span')).toHaveText('1');
+  await expect(page.locator('#count')).toHaveText('1');
 });

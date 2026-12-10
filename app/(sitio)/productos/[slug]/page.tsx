@@ -87,7 +87,7 @@ export default async function ProductoPage({
 
       <article className="container pt-4 pb-24 md:pt-10 md:pb-20">
         <nav aria-label="Breadcrumb" className="hidden md:block text-sm text-muted-ink mb-4">
-          <Link href={urls.home} className="link-ghost">Inicio</Link>
+          <a href={urls.home} className="link-ghost">Inicio</a>
           <span> · </span>
           <Link href={urls.productos} className="link-ghost">Productos</Link>
           <span> · </span>

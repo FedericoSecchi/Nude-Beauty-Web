@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { urls } from '@/lib/urls';
 import { Logo } from './Logo';
 import { CartCount } from './CartCount';
@@ -26,9 +25,9 @@ export function Header() {
           <ul className="flex gap-[30px]">
             {nav.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="nav-link">
+                <a href={n.href} className="nav-link">
                   {n.label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -51,22 +50,22 @@ export function Header() {
             <ul className="grid">
               {nav.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="nav-link block rounded-lg px-3 py-3 hover:bg-card hover:opacity-100">
+                  <a href={n.href} className="nav-link block rounded-lg px-3 py-3 hover:bg-card hover:opacity-100">
                     {n.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
           </nav>
         </details>
 
-        <Link
+        <a
           href={urls.home}
           aria-label="NUDE Cosmética Clean, inicio"
           className="justify-self-center text-[#80634F] no-underline hover:no-underline"
         >
           <Logo className="block h-[26px] w-auto min-[861px]:h-7" />
-        </Link>
+        </a>
 
         <div className="flex justify-end gap-1">
           {/* Buscar y Mi cuenta: están en el diseño pero todavía no hacen nada (pendiente, ver PR). */}
@@ -82,7 +81,7 @@ export function Header() {
               <path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6" />
             </svg>
           </button>
-          <Link
+          <a
             href={urls.carrito}
             aria-label="Ver carrito"
             className="relative grid h-11 w-11 place-items-center rounded-full no-underline hover:bg-white/15 hover:no-underline"
@@ -92,7 +91,7 @@ export function Header() {
               <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
             </svg>
             <CartCount />
-          </Link>
+          </a>
         </div>
       </div>
     </header>

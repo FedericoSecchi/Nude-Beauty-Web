@@ -121,7 +121,7 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
   }
   const pedido = escrito ?? visto.pedido;
 
-  // Aviso a n8n cuando el pedido queda pagado o a revisar y el aviso todavía no salió (aunque una
+  // Aviso a la planilla cuando el pedido queda pagado o a revisar y el aviso todavía no salió (aunque una
   // notificación anterior lo haya dejado así y su aviso fallara). procesarAviso toma un lease con
   // escritura condicional: dos notificaciones simultáneas no mandan dos avisos, y una vez enviado
   // (avisoEnviado) no se repite. Si falla, lo reintenta la función programada `reintentar-avisos`.

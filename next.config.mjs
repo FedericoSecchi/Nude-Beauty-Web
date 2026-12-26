@@ -19,7 +19,7 @@ function ajustesTienda() {
 }
 const tienda = ajustesTienda();
 
-// Aviso de pedidos a n8n: sin ORDER_WEBHOOK_URL en el build no se cobra en la web (lib/modo-venta.mjs).
+// Aviso de pedidos a la planilla: sin ORDER_WEBHOOK_URL en el build no se cobra en la web (lib/modo-venta.mjs).
 const modo = modoVenta(tienda, mpToken, process.env.ORDER_WEBHOOK_URL);
 const mpHabilitado = mpToken && modo === 'checkout' ? '1' : '0';
 

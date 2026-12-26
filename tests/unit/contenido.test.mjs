@@ -85,7 +85,7 @@ test('tienda: alias/CBU vacíos ("" de Decap) cuentan como sin dato', () => {
   assert.equal(t.descuentoTransferencia, 0.2);
 });
 
-const WEBHOOK = 'https://n8n.test/webhook/pedidos';
+const WEBHOOK = 'https://script.google.test/macros/s/prueba/exec';
 
 test('modo de venta · caso 1: sin alias ni CBU (ni MP) → pedido por WhatsApp, aunque haya webhook', () => {
   assert.equal(modoVenta({ alias: null, cbu: null }, '', WEBHOOK), 'whatsapp');

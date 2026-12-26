@@ -31,7 +31,7 @@ export function storeArrepentimientos(entorno: Entorno, e2e = false) {
 
 type Store = ReturnType<typeof getStore>;
 
-// Campos de seguimiento del aviso a n8n (ver _shared/avisos.ts).
+// Campos de seguimiento del aviso a la planilla (ver _shared/avisos.ts).
 export interface SeguimientoAviso {
   avisoEnviado?: boolean;
   intentosAviso?: number;
@@ -71,7 +71,7 @@ export interface PedidoGuardado extends SeguimientoAviso {
     localidad?: string;
     provincia?: string;
     cp?: string;
-    /** Solo con retiro: la dirección exacta (snapshot del build). Va en /pedido/ y en el aviso a n8n. */
+    /** Solo con retiro: la dirección exacta (snapshot del build). Va en /pedido/ y en el aviso a la planilla. */
     direccionRetiro?: string;
     /** Si un proveedor de envíos cotizó (lib/shipping.ts › ProveedorEnvio). */
     proveedorEnvio?: string;

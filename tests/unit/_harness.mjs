@@ -104,21 +104,21 @@ export function putBlob(store, key, value) {
   globalThis.__blobs.get(store).set(key, { data: JSON.stringify(value), etag: '"seed"' });
 }
 
-export const ORDER_URL = 'https://n8n.test/webhook/pedidos';
+export const ORDER_URL = 'https://script.google.test/macros/s/prueba/exec';
 
-// fetch falso. `estado.aviso` = status HTTP que devuelve n8n; `estado.orders[id]` = respuesta de
+// fetch falso. `estado.aviso` = status HTTP del script de la planilla y `estado.respuesta` = su cuerpo; `estado.orders[id]` = respuesta de
 // GET /v1/orders/{id}; `estado.ordersCreadas` = cada POST /v1/orders ({ body, headers }).
 // Cualquier otra URL (incluida la API vieja de Preferences o /v1/payments) hace fallar el test.
 export const CHECKOUT_URL = 'https://www.mercadopago.com.ar/checkout/v1/redirect?order_id=';
 export function fakeFetch() {
-  const estado = { aviso: 200, avisos: [], avisosOk: [], orders: {}, ordersCreadas: [], consultas: [] };
+  const estado = { aviso: 200, respuesta: '{"ok":true}', avisos: [], avisosOk: [], orders: {}, ordersCreadas: [], consultas: [] };
   globalThis.fetch = async (url, init = {}) => {
     const u = String(url);
     if (u === ORDER_URL) {
       const body = JSON.parse(init.body);
       estado.avisos.push(body);
-      if (estado.aviso >= 200 && estado.aviso < 300) estado.avisosOk.push(body);
-      return new Response('', { status: estado.aviso });
+      if (estado.aviso === 200 && estado.respuesta === '{"ok":true}') estado.avisosOk.push(body);
+      return new Response(estado.respuesta, { status: estado.aviso });
     }
     if (u === 'https://api.mercadopago.com/v1/orders' && init.method === 'POST') {
       const body = JSON.parse(init.body);

@@ -630,3 +630,18 @@ resto del sitio pasó a `app/(sitio)/` con su header, pie y Tailwind; la home no
 | Comparación contra el HTML de Coti (capturas, 1366×850 y 390×844, 17–19 posiciones) | ✅ 0–0,2 % de píxeles distintos (recompresión de fotos y precios) |
 | `verify.sh` | ❌ PASS=22 FAIL=4: 3 por "3 cuotas" (choque aceptado) y LCP mobile 2,71 s |
 | LCP | Su diseño pinta todo de entrada (blur, secciones apiladas): Style & Layout + render ≈ 1,6 s en CPU lenta. Se sumó solo lo invisible (lazy en fotos fuera de pantalla, precarga de su fuente 300, sin precarga de la fuente del resto del sitio): 3,83 → 2,71 s. Bajarlo más exige cambiar cómo se dibuja: decisión de Fede |
+
+## Avisos de pedidos sin n8n (2026-12-26)
+Fede dio de baja n8n. Los avisos pasan a un script de Google pegado en la planilla de pedidos
+(`apps-script/pedidos.gs`, guía en `seo/05-avisos-pedidos.md`): anota el pedido y le manda el mail a Soledad.
+
+- `postAviso` manda el secreto en el cuerpo y solo da el aviso por enviado con `{ "ok": true }`: Apps
+  Script contesta HTTP 200 aunque falle y así un aviso perdido se reintenta.
+- Privacidad: con el checkout prendido nombra a Google como receptor de los datos del pedido.
+
+| Check | Resultado |
+|---|---|
+| Unit tests | ✅ 135/135 (8 nuevos corren el script con una planilla y un mail en memoria) |
+| `verify.sh` | ❌ FAIL=4, los mismos de `main`: 3 por "3 cuotas" con MP apagado (choque aceptado) y LCP mobile 2,91 s |
+
+Pendiente: instalar el script, cargar `ORDER_WEBHOOK_URL` y `ORDER_WEBHOOK_SECRET` en Netlify, y probar en producción.

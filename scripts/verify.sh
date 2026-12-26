@@ -68,7 +68,7 @@ build_sinstock() {
 }
 step "caso 1 · sin alias ni CBU, con webhook: build sin stock en modo WhatsApp (out-sinstock/)" build_sinstock
 # Variante con Mercado Pago encendido (token de mentira: solo prende el flag del build, no se llama
-# a MP). Necesita el webhook: sin aviso a n8n tampoco se cobra con MP.
+# a MP). Necesita el webhook: sin aviso de pedidos tampoco se cobra con MP.
 build_con_mp() {
   MP_ACCESS_TOKEN=verify-flag-mp ORDER_WEBHOOK_URL="$WEBHOOK_PRUEBA" npm run build >/tmp/nude-build-mp.log 2>&1 &&
     rm -rf out-mp && mv out out-mp

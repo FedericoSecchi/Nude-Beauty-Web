@@ -1,6 +1,6 @@
 // Modo «pedido por WhatsApp» (lib/modo-venta.mjs): arma el mensaje del pedido en el servidor, con los
 // precios del snapshot del build. El carrito la usa cuando la clienta elige retiro, porque la dirección
-// exacta del retiro solo está en el snapshot (no en el sitio estático). No guarda nada ni avisa a n8n:
+// exacta del retiro solo está en el snapshot (no en el sitio estático). No guarda nada ni avisa a la planilla:
 // el registro del pedido es el chat de WhatsApp. En checkout normal responde 409 (no hace falta).
 import { loadSnapshot } from './_shared/catalogo';
 import { armarPedidoWhatsapp } from '../../lib/pedido-whatsapp';

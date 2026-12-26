@@ -178,10 +178,12 @@ priceCurrency ARS, availability según `disponible`, url propia, seller → orga
 `hasMerchantReturnPolicy` según su política (10 días, AR, sin productos abiertos). `shippingDetails` solo con montos
 confirmados. Sin `aggregateRating` ni `review`. Coincide con el texto visible.
 
-## 6. Contrato del aviso de pedidos (`ORDER_WEBHOOK_URL`, lo consume n8n)
-POST JSON, header `x-nude-secret: <ORDER_WEBHOOK_SECRET>`:
+## 6. Contrato del aviso de pedidos (`ORDER_WEBHOOK_URL`, lo consume `apps-script/pedidos.gs`)
+POST JSON con el secreto en el cuerpo (Apps Script no recibe headers). Solo cuenta como recibido si responde
+`{ "ok": true }`: Apps Script contesta HTTP 200 aunque falle.
 ```json
 {
+  "secreto": "<ORDER_WEBHOOK_SECRET>",
   "tipo": "pedido_pagado | pedido_transferencia | pedido_revisar | arrepentimiento",
   "id": "NUDE-20261026-ab12cd",
   "creado": "ISO-8601",
@@ -195,12 +197,11 @@ POST JSON, header `x-nude-secret: <ORDER_WEBHOOK_SECRET>`:
   "notas": ""
 }
 ```
-n8n hace: fila en la Google Sheet de pedidos, mensaje de Telegram a Soledad, email a Soledad y email de
-confirmación al comprador. Pedidos de prueba (`source: "e2e"`) nunca llegan acá (§9).
+El script hace: fila en la planilla de pedidos y mail a Soledad. Pedidos de prueba (`source: "e2e"`) nunca llegan acá (§9).
 
 `pedido_revisar` (revisión post-E6): MP aprobó el pago pero `transaction_amount` difiere del `total` en más de $1
 o la moneda no es ARS. El pedido queda en estado `revisar` (no `pagado`); `pago.mpMonto`, `pago.mpMoneda` y
-`pago.motivoRevision` solo vienen en este tipo. n8n: avisar a Soledad para revisar antes de despachar.
+`pago.motivoRevision` solo vienen en este tipo. El script: avisar a Soledad para revisar antes de despachar.
 
 Arrepentimiento (`tipo: "arrepentimiento"`): `{ "tipo", "id": "NUDE-ARR-XXXXXX", "creado", "estado": "arrepentimiento",
 "numeroOrden", "nombre", "email", "motivo" }`.
@@ -209,7 +210,7 @@ Entrega "al menos una vez" (revisión post-E6): pedidos y arrepentimientos se gu
 (`pedidos`, `arrepentimientos`; fuera de producción `*-preview`). Si el POST falla, la función programada
 `reintentar-avisos` (cada 10 min, backoff 10→20→40… min, techo 6 h) reintenta todo registro `source: "web"`
 con `avisoEnviado: false` en estado `pagado`, `revisar`, `pendiente_transferencia` o `arrepentimiento`.
-Un caído justo después de un POST exitoso puede repetir el aviso: **n8n deduplica por `id` + `tipo`**.
+Un caído justo después de un POST exitoso puede repetir el aviso: **el script deduplica por `id` + `tipo`**.
 
 ## 7. Restricciones
 - URLs publicadas: solo `/`. No hay redirecciones que hacer. Las URLs de Tiendanube son de otro dominio.

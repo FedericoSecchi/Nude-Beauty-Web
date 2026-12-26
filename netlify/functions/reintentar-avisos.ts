@@ -2,7 +2,7 @@ import type { Config, Context } from '@netlify/functions';
 import { entornoDe } from './_shared/blobs';
 import { reintentarPendientes } from './_shared/avisos';
 
-// Cada 10 minutos (UTC; no depende de la hora local): reintenta el aviso a n8n de todo pedido
+// Cada 10 minutos (UTC; no depende de la hora local): reintenta el aviso a la planilla de todo pedido
 // pagado / en revisión / pendiente de transferencia y de todo arrepentimiento con avisoEnviado=false
 // y source=web, respetando el backoff de cada registro. Netlify solo corre funciones programadas
 // en el deploy publicado (producción), así que en previews no hace nada salvo "Run now".

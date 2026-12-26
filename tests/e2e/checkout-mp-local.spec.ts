@@ -4,7 +4,7 @@ import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
 import { calcularTotal } from '../../lib/pricing';
 // Mismo harness que los unit tests: bundlea las functions reales (crear-pedido, mp-webhook,
 // estado-pedido) con Blobs en memoria y el snapshot inyectado; fetch falso para la API de Orders de
-// Mercado Pago y para el aviso a n8n. Nunca se llama a Mercado Pago.
+// Mercado Pago y para el aviso a la planilla. Nunca se llama a Mercado Pago.
 import {
   bundle,
   CHECKOUT_URL,

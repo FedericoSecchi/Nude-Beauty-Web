@@ -5,7 +5,8 @@ Este archivo le dice a Claude Code cómo trabajar en este repo. Fuente de verdad
 ## Qué es
 Tienda propia de **NUDE Cosmética Clean** (Soledad, Mendiolaza, Córdoba). Vende 14 productos de
 cosmética natural hecha a mano. Cobra con Mercado Pago (Checkout Pro) o transferencia (20% off).
-Panel editable por Soledad con Decap + Netlify Identity. Avisos de pedido vía webhook a n8n.
+Panel editable por Soledad con Decap + Netlify Identity. Avisos de pedido vía webhook a un script de
+Google en la planilla de pedidos (`apps-script/pedidos.gs`), que también le manda el mail a Soledad.
 La web reemplaza a Tiendanube cuando venda sin problemas.
 
 ## Stack
@@ -88,8 +89,8 @@ Las carga Fede en Netlify. Si falta alguna: el código la tolera, el check que d
 |---|---|
 | `MP_ACCESS_TOKEN` | Mercado Pago (de prueba en deploy preview, de producción en producción) |
 | `MP_WEBHOOK_SECRET` | Secreto para validar `x-signature` del webhook de MP |
-| `ORDER_WEBHOOK_URL` | Endpoint de n8n al que se avisan los pedidos. **Sin esta variable en el build no se cobra en la web** (modo pedido por WhatsApp, `lib/modo-venta.mjs`) |
-| `ORDER_WEBHOOK_SECRET` | Secreto en el header `x-nude-secret` del aviso |
+| `ORDER_WEBHOOK_URL` | URL de la app web de Apps Script (`apps-script/pedidos.gs`) a la que se avisan los pedidos. **Sin esta variable en el build no se cobra en la web** (modo pedido por WhatsApp, `lib/modo-venta.mjs`) |
+| `ORDER_WEBHOOK_SECRET` | Secreto que va en el cuerpo del aviso (`secreto`). Lo genera la función `preparar` del script |
 | `E2E_TOKEN` | Habilita e2e remotos sin disparar avisos reales (header `x-e2e-token`) |
 | `NEXT_PUBLIC_GA_ID` | ID de GA4 (vacío = sin script) |
 | `CHECKOUT_MODE` | `propio` (default) o `tiendanube` (plan B) |

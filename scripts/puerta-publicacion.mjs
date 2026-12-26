@@ -84,7 +84,7 @@ if (esMain) {
   const aviso = avisoModoWhatsapp(leerContenido(dirContenido).tienda, process.env.MP_ACCESS_TOKEN, process.env.ORDER_WEBHOOK_URL);
   if (aviso) console.warn(`[puerta] AVISO: ${aviso}`);
   if (!hallazgos.length) {
-    console.log(`[puerta] sin [CONFIRMAR] ni [REVISAR] en el sitio generado · sin la dirección del retiro · ${aviso ? 'modo pedido por WhatsApp' : 'con medio de pago y aviso a n8n (checkout normal)'}`);
+    console.log(`[puerta] sin [CONFIRMAR] ni [REVISAR] en el sitio generado · sin la dirección del retiro · ${aviso ? 'modo pedido por WhatsApp' : 'con medio de pago y aviso de pedidos (checkout normal)'}`);
     process.exit(0);
   }
   const titulo = produccion

@@ -142,6 +142,11 @@ export default function HomePage() {
       ['<img src="/img/coti/', '<img loading="lazy" src="/img/coti/'],
       ['let n=0;', 'let n=window.__nude.cantidad();'],
       [NEWSLETTER_JS, ''],
+      // Envío gratis (Soledad, 2026-12-26): solo en los kits y solo a sucursal de correo. No hay envío
+      // gratis desde $ 100.000. La etiqueta pasa a decir «a sucursal» y la llevan los dos kits.
+      ['El envío es gratis en compras superiores a $ 100.000.', 'En los kits, el envío a sucursal de correo es gratis.'],
+      ['<span class="dot"></span>Envío gratis</span>', '<span class="dot"></span>Envío gratis a sucursal</span>'],
+      ["t:['mas','hidra'],w:''}", "t:['mas','hidra'],w:'',g:1}"],
       ['n++;count.textContent=n;', 'n=window.__nude.agregar(b.dataset.add,P[b.dataset.add].n,P[b.dataset.add].p);count.textContent=n;'],
     ],
     'script.js',

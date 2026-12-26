@@ -659,3 +659,9 @@ sucursal de correo; cajas de 16 × 16 × 16 cm.
 Pendiente: credenciales de la API (las pide Soledad), peso de cada producto, peso de la caja vacía y cuántos
 productos entran. Supuestos a confirmar con Soledad: kit + producto suelto sigue gratis; la Nude Bag no cuenta
 como kit. La API real no se probó todavía: los tests usan respuestas con la forma del manual.
+
+| Check | Resultado |
+|---|---|
+| Unit tests | ✅ 148/148 |
+| e2e de compra (transferencia y Mercado Pago simulado) | ✅ incluye kit gratis a sucursal y costo que cambia antes de confirmar |
+| `verify.sh` | ❌ los mismos de `main`: 3 por "3 cuotas" con MP apagado (choque aceptado) y LCP mobile de la home 2,71 s |

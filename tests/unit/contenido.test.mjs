@@ -74,7 +74,7 @@ test('envíos: con costo → fijo; sin costo → a coordinar; id del nombre si f
     ['resto-del-pais', 'coordinar', 0],
   ]);
   assert.equal(e.zonas[1].plazoTexto, '', 'fijo sin plazo: sin texto');
-  assert.match(e.zonas[2].plazoTexto, /coordinar por WhatsApp/);
+  assert.match(e.zonas[2].plazoTexto, /Por correo/);
   assert.equal(e.retiro.habilitado, false);
 });
 
@@ -143,7 +143,7 @@ test('envíos reales: envío económico $3.500 con aclaración, resto a coordina
   assert.equal(eco.aclaracion, 'Si tu dirección no está en esta zona, te avisamos el costo por WhatsApp.');
   for (const z of [cba, pais]) {
     assert.equal(z.modo, 'coordinar');
-    assert.equal(z.plazoTexto, 'A coordinar por WhatsApp (depende del tamaño del paquete y el destino)');
+    assert.equal(z.plazoTexto, 'Por correo, a sucursal o a domicilio');
   }
   assert.deepEqual([cba.nombre, pais.nombre], ['Resto de Córdoba', 'Resto del país']);
   assert.deepEqual(envios.retiro, {

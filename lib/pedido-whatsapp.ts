@@ -12,6 +12,8 @@ export interface EntregaWhatsapp {
   /** 0 = a coordinar (o gratis, si es retiro). */
   costo: number;
   retiro?: boolean;
+  /** Envío gratis (kits a sucursal): costo 0 que no hay que coordinar. */
+  gratis?: boolean;
   /** Solo la function la completa (snapshot del build). */
   direccionRetiro?: string | null;
 }
@@ -43,7 +45,7 @@ function porcentaje(p: number): string {
 
 function lineaEntrega(entrega: EntregaWhatsapp): string {
   if (entrega.costo > 0) return `Entrega: ${entrega.nombre} · ${pesos(entrega.costo)}`;
-  return `Entrega: ${entrega.nombre} · ${entrega.retiro ? 'gratis' : 'a coordinar'}`;
+  return `Entrega: ${entrega.nombre} · ${entrega.retiro || entrega.gratis ? 'gratis' : 'a coordinar'}`;
 }
 
 export function armarPedidoWhatsapp(

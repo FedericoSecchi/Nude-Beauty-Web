@@ -36,7 +36,7 @@ En la web aparece «Sin stock» con un botón para escribirte por WhatsApp. Cuan
 
 ## 4. Cambiar un costo de envío
 
-Hoy hay tres zonas: **Envío económico** (Unquillo, Mendiolaza, Villa Allende y zona Norte de Córdoba, $3.500), **Resto de Córdoba** y **Resto del país** (estas dos dicen «a coordinar por WhatsApp», porque depende del tamaño del paquete y del destino).
+Hoy hay tres zonas: **Envío económico** (Unquillo, Mendiolaza, Villa Allende y zona Norte de Córdoba, $3.500), **Resto de Córdoba** y **Resto del país** (estas dos van por correo: la clienta pone su código postal y elige si lo retira en una sucursal o le llega a su casa).
 
 ### Cambiar el costo del envío económico
 
@@ -48,8 +48,14 @@ En unos minutos el carrito muestra el costo nuevo y lo suma al total. Debajo de 
 
 ### Otras zonas
 
-- En **Costo**: si lo dejás vacío o en 0, la web dice «a coordinar por WhatsApp». Si ponés un monto, la web lo cobra.
+- En **Costo**: vacío o en 0, va por correo (ver abajo). Si ponés un monto, la web cobra ese monto fijo a todos, también a los kits.
 - **Plazo de entrega**: si querés, escribilo (por ejemplo «3 a 5 días hábiles»). Si lo dejás vacío, no se muestra plazo. Hoy está vacío porque no hay un plazo fijo.
+
+### Envíos por correo
+
+- **Kits:** el envío a sucursal es gratis si el pedido lleva un kit. A domicilio se cobra.
+- **El resto:** la web le pregunta el precio a Correo Argentino y lo suma al total. Si falta un dato o Correo no responde, dice «a coordinar» y lo arreglás por WhatsApp, como siempre.
+- Para que pueda cotizar necesita el **Peso envasado** de cada producto (en **Productos**) y los datos de la **Caja de envío** (en **Ajustes → Costos de envío**): medidas, peso de la caja vacía y cuántos productos entran. Si el pedido no entra en una caja, queda «a coordinar».
 
 ## 5. Retiro en Mendiolaza: días, horario y dirección
 

@@ -645,3 +645,17 @@ Fede dio de baja n8n. Los avisos pasan a un script de Google pegado en la planil
 | `verify.sh` | ❌ FAIL=4, los mismos de `main`: 3 por "3 cuotas" con MP apagado (choque aceptado) y LCP mobile 2,91 s |
 
 Script instalado y variables cargadas en Netlify el 2026-12-26: el deploy siguiente prende el checkout.
+
+## Cotización de envíos por correo (2026-12-26)
+Pedido de Soledad: que la web cotice sola. Reglas que confirmó: envío gratis solo en los kits y solo a
+sucursal de correo; cajas de 16 × 16 × 16 cm.
+
+- En «Resto de Córdoba» y «Resto del país» la clienta pone el código postal y elige sucursal o domicilio.
+- `cotizar-envio` consulta la API MiCorreo. `crear-pedido` cotiza de nuevo: si el costo no es el que vio la
+  clienta, no cobra y le muestra el nuevo.
+- Sin credenciales, sin algún peso, si no entra en una caja o si Correo no responde: «a coordinar».
+- La planilla y el mail muestran sucursal o domicilio sin tocar el script de Google.
+
+Pendiente: credenciales de la API (las pide Soledad), peso de cada producto, peso de la caja vacía y cuántos
+productos entran. Supuestos a confirmar con Soledad: kit + producto suelto sigue gratis; la Nude Bag no cuenta
+como kit. La API real no se probó todavía: los tests usan respuestas con la forma del manual.

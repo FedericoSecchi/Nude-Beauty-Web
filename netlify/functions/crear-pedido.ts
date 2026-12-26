@@ -7,8 +7,17 @@ import { procesarAviso } from './_shared/avisos';
 import { baseUrlSitio } from './_shared/sitio';
 import { validarPayload } from './_shared/validar';
 import { crearOrder } from './_shared/mp';
+import { proveedoresEnvio } from './_shared/micorreo';
 import { calcularTotal, PricingError, type MedioPago } from '../../lib/pricing';
-import { cotizarEnvio, NOMBRE_RETIRO, ShippingError } from '../../lib/shipping';
+import {
+  armarPaquete,
+  cotizarEnvio,
+  llevaEnvioGratisSucursal,
+  nombreEntrega,
+  NOMBRE_RETIRO,
+  ShippingError,
+  type ServicioEnvio,
+} from '../../lib/shipping';
 import { modoVenta } from '../../lib/modo-venta.mjs';
 
 interface CarritoItemInput {
@@ -29,7 +38,13 @@ interface Payload {
     | {
         modo: 'envio';
         zonaId: string;
-        direccion: string;
+        /** Zonas sin costo fijo: a sucursal o a domicilio. */
+        servicio?: ServicioEnvio;
+        /** Lo que mostró el carrito. null = a coordinar. */
+        costoMostrado?: number | null;
+        /** Solo a sucursal: cuál le queda cómoda. */
+        sucursal?: string;
+        direccion?: string;
         localidad: string;
         provincia: string;
         cp: string;
@@ -104,20 +119,23 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
   let totales;
   let envio;
   try {
-    // Zonas «a coordinar»: si algún día hay un proveedor (Correo Argentino, Andreani), cotiza acá.
     envio = await cotizarEnvio(
       payload.entrega.modo === 'envio'
-        ? { modo: 'envio', zonaId: payload.entrega.zonaId }
+        ? {
+            modo: 'envio',
+            zonaId: payload.entrega.zonaId,
+            servicio: payload.entrega.servicio,
+            gratisSucursal: llevaEnvioGratisSucursal(payload.items, snapshot.productos),
+          }
         : { modo: 'retiro' },
       snapshot.envios,
       payload.entrega.modo === 'envio'
         ? {
             cp: payload.entrega.cp,
-            localidad: payload.entrega.localidad,
-            provincia: payload.entrega.provincia,
-            items: payload.items.map((i) => ({ slug: i.slug, cantidad: i.cantidad, variante: i.variante })),
+            paquete: armarPaquete(payload.items, snapshot.productos, snapshot.envios),
           }
         : null,
+      proveedoresEnvio(),
     );
     totales = calcularTotal(
       payload.items.map((i) => ({ slug: i.slug, cantidad: i.cantidad, variante: i.variante })),
@@ -131,6 +149,21 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
       return badRequest(err.message);
     }
     return serverError((err as Error).message);
+  }
+
+  // Nunca se cobra un envío distinto del que vio la clienta: si la cotización cambió (o Correo dejó de
+  // responder), se le muestra la nueva y confirma de nuevo.
+  if (payload.entrega.modo === 'envio' && envio.servicio) {
+    const costo = envio.requiereCoordinacion ? null : envio.costo;
+    if ((payload.entrega.costoMostrado ?? null) !== costo) {
+      return new Response(
+        JSON.stringify({
+          error: 'El costo del envío cambió. Revisá el total y confirmá de nuevo.',
+          envio: { servicio: envio.servicio, costo, gratis: envio.gratis === true, plazoTexto: envio.plazoTexto },
+        }),
+        { status: 409, headers: { 'content-type': 'application/json' } },
+      );
+    }
   }
 
   const entorno = entornoDe(ctx);
@@ -155,12 +188,17 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
       payload.entrega.modo === 'envio'
         ? {
             modo: 'envio',
-            zona: envio.zona?.nombre ?? '',
-            direccion: payload.entrega.direccion,
+            zona: nombreEntrega(envio),
+            direccion:
+              envio.servicio === 'sucursal'
+                ? `Sucursal de correo: ${payload.entrega.sucursal?.trim() || 'la más cercana'}`
+                : payload.entrega.direccion,
             localidad: payload.entrega.localidad,
             provincia: payload.entrega.provincia,
             cp: payload.entrega.cp,
             ...(envio.proveedor ? { proveedorEnvio: envio.proveedor } : {}),
+            ...(envio.servicio ? { servicio: envio.servicio } : {}),
+            ...(envio.gratis ? { envioGratis: true } : {}),
           }
         : {
             modo: 'retiro',

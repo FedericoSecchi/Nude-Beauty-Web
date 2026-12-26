@@ -75,6 +75,9 @@ export interface PedidoGuardado extends SeguimientoAviso {
     direccionRetiro?: string;
     /** Si un proveedor de envíos cotizó (lib/shipping.ts › ProveedorEnvio). */
     proveedorEnvio?: string;
+    servicio?: 'sucursal' | 'domicilio';
+    /** Envío en 0 porque es gratis (kits a sucursal), no porque falte coordinarlo. */
+    envioGratis?: boolean;
   };
   items: {
     slug: string;

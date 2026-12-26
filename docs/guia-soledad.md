@@ -76,19 +76,22 @@ La dirección del producto en la web se arma sola con el nombre. Si ya existe un
 
 En **Ajustes → Pagos y WhatsApp** están el **Alias**, el **Titular**, el **CBU** y el **WhatsApp** de la tienda. Hoy están cargados el alias **NUDE.CLEAN.CARE** y el titular **María Soledad Tarantelli** (el CBU quedó vacío: es opcional). Lo que pongas ahí es lo que ve quien compra. Revisalos bien antes de publicar.
 
-### Por ahora: pedidos por WhatsApp
+### Cómo te llegan los pedidos
 
-La web todavía no cobra sola: falta conectar el aviso de pedidos (que te llegue cada pedido nuevo). Hasta que Kosmos lo conecte, la web vende por WhatsApp: quien compra arma el carrito, completa nombre y teléfono, y toca **Enviar pedido por WhatsApp**. Te llega un mensaje al WhatsApp de la tienda con los productos, las cantidades, el precio de lista, el total con los descuentos, la entrega elegida, el alias para transferir y sus datos. Si eligió retiro, el mensaje trae también la dirección. Vos confirmás y coordinás la entrega. Estos pedidos no quedan guardados en la web: el registro es tu chat.
+Quien compra elige **Mercado Pago** o **transferencia** y confirma el pedido en la web. Por cada pedido te llega un mail a la casilla de la tienda con los productos, el total, los datos de la clienta y la entrega. También queda anotado en la planilla de pedidos.
 
-El número al que llegan es el del campo **WhatsApp** de esta misma pantalla.
+- **Pedido pagado con Mercado Pago:** ya está cobrado. Podés prepararlo.
+- **Pedido nuevo por transferencia:** fijate primero que haya entrado la plata. La clienta ve tu alias y el total apenas confirma.
+- **OJO: pago a revisar:** no lo despaches y escribinos. El pago no coincide con el pedido.
+- **Pedido de arrepentimiento:** alguien usó el botón de arrepentimiento. Respondele por mail.
 
-### Cuando se conecte el aviso de pedidos
+Si respondés el mail, le escribís directo a la clienta. En la planilla, la columna **Despachado** es tuya: anotá ahí lo que ya enviaste. No cambies los títulos ni el orden de las columnas.
 
-Lo hace Kosmos (no tenés que tocar nada). Desde ese momento el carrito vuelve a **Confirmar pedido**: quien compra ve tu alias y el total para transferir, y a vos te llega el aviso de cada pedido. Si borrás el alias y el CBU, la web vuelve sola a los pedidos por WhatsApp.
+El **WhatsApp** de esta pantalla es el de los botones de consulta de la web.
 
 ### Descuentos
 
-Se suman en este orden: primero 5% por 2 o más unidades y después 20% por transferencia, sobre el precio ya descontado. Ejemplo: 2 serums de $23.300 = $46.600 → $44.270 → **$35.416**. Con Mercado Pago (cuando esté), solo el 5%. Si querés cambiar los porcentajes, pedínoslo.
+Se suman en este orden: primero 5% por 2 o más unidades y después 20% por transferencia, sobre el precio ya descontado. Ejemplo: 2 serums de $23.300 = $46.600 → $44.270 → **$35.416**. Con Mercado Pago, solo el 5%. Si querés cambiar los porcentajes, pedínoslo.
 
 ## ¿Algo no salió?
 

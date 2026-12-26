@@ -644,4 +644,4 @@ Fede dio de baja n8n. Los avisos pasan a un script de Google pegado en la planil
 | Unit tests | ✅ 135/135 (8 nuevos corren el script con una planilla y un mail en memoria) |
 | `verify.sh` | ❌ FAIL=4, los mismos de `main`: 3 por "3 cuotas" con MP apagado (choque aceptado) y LCP mobile 2,91 s |
 
-Pendiente: instalar el script, cargar `ORDER_WEBHOOK_URL` y `ORDER_WEBHOOK_SECRET` en Netlify, y probar en producción.
+Script instalado y variables cargadas en Netlify el 2026-12-26: el deploy siguiente prende el checkout.

@@ -1,5 +1,5 @@
 // Modo «pedido por WhatsApp» (lib/modo-venta.mjs): el carrito arma este mensaje y abre wa.me.
-// No se crea pedido en Blobs ni se avisa a n8n: Soledad responde con los datos para pagar.
+// No se crea pedido en Blobs ni se avisa a la planilla: Soledad responde con los datos para pagar.
 // Con retiro, el mensaje lo arma la function pedido-whatsapp, que es la única que conoce la dirección
 // exacta (no va en el sitio estático); si no responde, el carrito usa este mismo armado sin dirección.
 import { calcularTotal, type AjustesDescuentos, type CarritoItem } from './pricing';

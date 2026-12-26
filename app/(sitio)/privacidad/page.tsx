@@ -60,7 +60,7 @@ export default function PrivacidadPage() {
       <p className="text-ink/80">
         Compartimos tus datos solo con quienes hacen falta para que el pedido llegue a tu casa:
         {mpHabilitado ? ' Mercado Pago (procesamiento de pago),' : ''}
-        {modoWhatsapp ? ' WhatsApp (el canal por el que nos mandás el pedido),' : ''} la empresa de envíos y, si
+        {modoWhatsapp ? ' WhatsApp (el canal por el que nos mandás el pedido),' : ' Google (la planilla y el correo donde recibimos los pedidos),'} la empresa de envíos y, si
         corresponde, la autoridad fiscal. No vendemos tus datos a terceros.
       </p>
 
@@ -76,7 +76,7 @@ export default function PrivacidadPage() {
             sos. Para medirlo, Google Analytics usa cookies en tu navegador.
           </p>
           <p className="mt-3 text-ink/80">
-            No le pasamos a Google ningún dato personal de tu pedido: ni tu nombre, ni tu teléfono,
+            A Google Analytics no le pasamos ningún dato personal de tu pedido: ni tu nombre, ni tu teléfono,
             ni tu email, ni tu dirección, ni el mensaje que nos mandás por WhatsApp.
           </p>
           <p className="mt-3 text-ink/80">

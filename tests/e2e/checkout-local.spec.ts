@@ -4,7 +4,7 @@ import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
 import { calcularTotal } from '../../lib/pricing';
 import { formatARS } from '../../lib/format';
 // Mismo harness que los unit tests: bundlea las functions reales con Blobs en memoria y el snapshot
-// inyectado; fetch falso para el aviso a n8n.
+// inyectado; fetch falso para el aviso a la planilla.
 import { bundle, ctx, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from '../unit/_harness.mjs';
 
 // Checkout con transferencia en un build con ORDER_WEBHOOK_URL de prueba (out-webhook/, servido local):

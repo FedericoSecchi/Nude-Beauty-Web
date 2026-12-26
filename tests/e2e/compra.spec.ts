@@ -34,7 +34,7 @@ test('e2e remoto: ficha → carrito → zona → transferencia → /pedido/ (req
     return;
   }
   // El token va solo a las functions del preview (nunca a otros orígenes ni a los logs). Con el
-  // header, crear-pedido guarda en el store `pedidos-e2e` y no manda avisos a n8n.
+  // header, crear-pedido guarda en el store `pedidos-e2e` y no manda avisos a la planilla.
   const origen = new URL(baseURL).origin;
   await page.route(`${origen}/.netlify/functions/**`, (route) =>
     route.continue({ headers: { ...route.request().headers(), 'x-e2e-token': token } }),

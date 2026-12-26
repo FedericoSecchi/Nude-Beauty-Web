@@ -197,7 +197,7 @@ test('crear-pedido · MP: crea la order con el total del servidor, guarda el id 
   assert.equal(guardado.estado, 'pendiente_mp');
   assert.equal(guardado.pago.mpOrderId, orderId);
   assert.equal(guardado.pago.mpCheckoutUrl, data.checkoutUrl);
-  assert.equal(f.avisos.length, 0, 'el aviso a n8n sale recién cuando MP confirma el pago');
+  assert.equal(f.avisos.length, 0, 'el aviso a la planilla sale recién cuando MP confirma el pago');
 });
 
 test('crear-pedido · MP: cada pedido usa su propia X-Idempotency-Key', async () => {

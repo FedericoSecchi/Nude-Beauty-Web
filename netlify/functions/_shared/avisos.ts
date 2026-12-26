@@ -1,4 +1,5 @@
-// Aviso de pedidos y arrepentimientos a n8n (ORDER_WEBHOOK_URL, contrato en seo/PLAN.md §6).
+// Aviso de pedidos y arrepentimientos al script de Google de la planilla (ORDER_WEBHOOK_URL, código en
+// apps-script/pedidos.gs, contrato en seo/PLAN.md §6).
 // Entrega "al menos una vez": cada registro guarda avisoEnviado, intentosAviso y ultimoErrorAviso;
 // lo que falla lo reintenta la función programada `reintentar-avisos` con backoff.
 // Para que nunca salgan dos avisos en paralelo, quien envía primero toma un lease con escritura
@@ -73,21 +74,25 @@ export function payloadAviso(r: Registro): Record<string, unknown> {
   };
 }
 
+/**
+ * Apps Script no recibe headers ni puede elegir el código HTTP: el secreto va en el cuerpo, y un error
+ * suyo (o la página de login si está mal publicado) llega con 200. Por eso solo cuenta como enviado si
+ * responde { ok: true }. El resultado llega por una redirección que fetch sigue solo.
+ */
 export async function postAviso(payload: Record<string, unknown>): Promise<void> {
   const url = process.env.ORDER_WEBHOOK_URL;
   if (!url) throw new Error('ORDER_WEBHOOK_URL no configurado');
   const res = await fetch(url, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(process.env.ORDER_WEBHOOK_SECRET
-        ? { 'x-nude-secret': process.env.ORDER_WEBHOOK_SECRET }
-        : {}),
-    },
-    body: JSON.stringify(payload),
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...payload, secreto: process.env.ORDER_WEBHOOK_SECRET }),
     signal: AbortSignal.timeout(TIMEOUT_POST_MS),
   });
   if (!res.ok) throw new Error(`aviso HTTP ${res.status}`);
+  const r = (await res.json().catch(() => null)) as { ok?: unknown; error?: unknown } | null;
+  if (r?.ok !== true) {
+    throw new Error(`aviso rechazado: ${typeof r?.error === 'string' ? r.error : 'respuesta inesperada'}`);
+  }
 }
 
 type Store = ReturnType<typeof storePedidos>;

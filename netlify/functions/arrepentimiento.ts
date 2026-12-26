@@ -18,7 +18,7 @@ function json(body: unknown, status: number) {
 }
 
 // Botón de arrepentimiento (obligación legal): la solicitud se guarda primero en Blobs y después
-// se avisa a n8n. Si el aviso falla, queda pendiente y lo reintenta `reintentar-avisos`.
+// se avisa a la planilla de pedidos. Si el aviso falla, queda pendiente y lo reintenta `reintentar-avisos`.
 export default async (req: Request, ctx: Context): Promise<Response> => {
   if (req.method !== 'POST') {
     return new Response('method not allowed', { status: 405 });

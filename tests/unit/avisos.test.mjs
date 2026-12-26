@@ -39,7 +39,7 @@ function orderPagada(over = {}) {
   return orderFixture({ id: OID, external_reference: ID, ...over });
 }
 
-test('avisos · webhook de n8n falla y después anda → un solo aviso exitoso', async () => {
+test('avisos · el script de la planilla falla y después anda → un solo aviso exitoso', async () => {
   const f = fakeFetch();
   f.orders[OID] = orderPagada();
   putBlob('pedidos', ID, pedidoFixture());
@@ -75,6 +75,43 @@ test('avisos · webhook de n8n falla y después anda → un solo aviso exitoso',
   assert.equal(f.avisosOk[0].estado, 'pagado');
 });
 
+test('avisos · un 200 sin { ok: true } no cuenta como enviado y se reintenta', async () => {
+  const casos = [
+    ['{"ok":false,"error":"secreto"}', 'aviso rechazado: secreto'],
+    ['<html>Error de Google</html>', 'aviso rechazado: respuesta inesperada'],
+    ['', 'aviso rechazado: respuesta inesperada'],
+  ];
+  for (const [respuesta, error] of casos) {
+    resetBlobs();
+    const f = fakeFetch();
+    f.orders[OID] = orderPagada();
+    f.respuesta = respuesta;
+    putBlob('pedidos', ID, pedidoFixture());
+    await webhook(webhookRequest(OID, SECRET), ctx());
+    const p = blobs('pedidos').get(ID);
+    assert.equal(p.avisoEnviado, undefined, respuesta);
+    assert.equal(p.ultimoErrorAviso, error);
+
+    f.respuesta = '{"ok":true}';
+    const r = await avisos.reintentarPendientes(PROD, enMinutos(11));
+    assert.equal(r.enviados, 1);
+  }
+});
+
+test('avisos · el secreto viaja en el cuerpo y no queda en el pedido guardado', async () => {
+  process.env.ORDER_WEBHOOK_SECRET = 'secreto-planilla';
+  try {
+    const f = fakeFetch();
+    f.orders[OID] = orderPagada();
+    putBlob('pedidos', ID, pedidoFixture());
+    await webhook(webhookRequest(OID, SECRET), ctx());
+    assert.equal(f.avisosOk[0].secreto, 'secreto-planilla');
+    assert.ok(!JSON.stringify(blobs('pedidos').get(ID)).includes('secreto-planilla'));
+  } finally {
+    delete process.env.ORDER_WEBHOOK_SECRET;
+  }
+});
+
 test('avisos · si el pedido ya estaba pagado pero el aviso no salió, la próxima notificación de MP lo manda', async () => {
   const f = fakeFetch();
   f.orders[OID] = orderPagada();
@@ -102,7 +139,7 @@ test('avisos · dos notificaciones de MP de la misma order → un solo aviso (se
     webhook(webhookRequest(OID, SECRET, { requestId: 'd' }), ctx()),
     avisos.reintentarPendientes(PROD),
   ]);
-  assert.equal(g.avisos.length, 1, 'un solo POST a n8n aunque lleguen en paralelo');
+  assert.equal(g.avisos.length, 1, 'un solo POST a la planilla aunque lleguen en paralelo');
   assert.equal(blobs('pedidos').get(ID).avisoEnviado, true);
 });
 

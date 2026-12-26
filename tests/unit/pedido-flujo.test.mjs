@@ -1,7 +1,7 @@
 // Pedido de punta a punta en las functions, con el contenido real y el snapshot como lo arma el build:
 // - Sin ORDER_WEBHOOK_URL en el build (hoy): crear-pedido no guarda nada (409) y pedido-whatsapp arma
 //   el mensaje con el alias y, si es retiro, la dirección exacta.
-// - Con ORDER_WEBHOOK_URL: transferencia con 5% + 20% ($35.416 por 2 serums), aviso a n8n con
+// - Con ORDER_WEBHOOK_URL: transferencia con 5% + 20% ($35.416 por 2 serums), aviso a la planilla con
 //   entrega.direccionRetiro y /pedido/ (estado-pedido) con alias, total y dirección solo si es retiro.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -645,3 +645,8 @@ Fede dio de baja n8n. Los avisos pasan a un script de Google pegado en la planil
 | `verify.sh` | ❌ FAIL=4, los mismos de `main`: 3 por "3 cuotas" con MP apagado (choque aceptado) y LCP mobile 2,91 s |
 
 Script instalado y variables cargadas en Netlify el 2026-12-26: el deploy siguiente prende el checkout.
+
+## Newsletter apagado y fotos de Coti en el catálogo (2026-12-26)
+- Home: el formulario del newsletter pedía el mail y no lo guardaba. Se reemplazó (en `app/page.tsx`, sin tocar `coti/`) por un botón a Instagram dentro del mismo bloque de Coti. Para volver a prenderlo: sacar los reemplazos `NEWSLETTER_*` y conectar el envío.
+- Catálogo y fichas: 12 de las 14 fotos de Coti ya eran las fotos principales (mismas tomas, a veces con otro recorte). Cambian dos: bolso Nude pasa a abrir con la foto que eligió Coti (03) y la vincha suma la de Coti como principal (`00.webp`). Las fotos secundarias de la galería quedan.
+- verify.sh: PASS=22 FAIL=4, los mismos de antes (3 por «3 cuotas» del diseño con MP apagado, 1 por LCP 2,72 s).

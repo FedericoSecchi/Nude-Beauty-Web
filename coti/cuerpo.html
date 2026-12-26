@@ -1,0 +1,218 @@
+<div class="jump" id="jump" aria-hidden="true"><svg viewBox="0 0 367.66 128.43"><use href="#nudeLogo"/></svg></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="nudeLogo" viewBox="0 0 367.66 128.43"><g fill="currentColor">{{LOGO}}</g></symbol></svg>
+<header id="hdr">
+  <div class="bar" id="bar">20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país <button aria-label="Cerrar aviso" onclick="this.parentElement.remove()">×</button></div>
+  <div class="wrap hd">
+    <nav aria-label="Principal"><ul>
+      <li><a href="productos.html">Productos</a></li><li><a href="rutinas.html">Rutinas</a></li><li><a href="#activos">Ingredientes</a></li><li><a href="faqs.html">FAQs</a></li>
+    </ul></nav>
+    <button class="ib burger" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <a class="logo" href="#" aria-label="Nude, inicio"><svg><use href="#nudeLogo"/></svg></a>
+    <div class="icons">
+      <button class="ib" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button class="ib" aria-label="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg></button>
+      <button class="ib" aria-label="Carrito, 0 productos" id="cartBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="count">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 2 HERO -->
+<div class="hero-track" id="heroTrack">
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-photo" id="heroPhoto"><img src="img/hero.jpg" alt="Rostro con los ojos cerrados detrás de una hoja de palmera, con la piel luminosa"></div>
+  <div class="hero-dim" id="heroDim"></div>
+  <svg class="hero-mask" id="heroMask" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs><mask id="cut"><rect x="-6000" y="-6000" width="13440" height="12900" fill="#fff"/><g id="mg"><g transform="translate(200 215) scale(2.8287)" fill="#000">{{LOGO}}</g></g></mask></defs>
+    <rect x="-6000" y="-6000" width="13440" height="12900" fill="#F3D5C6" mask="url(#cut)"/>
+  </svg>
+  <div class="hero-ui" id="heroUi">
+    <a class="cue" href="#intro" id="cue"><span>descubrí nude</span><i><b></b></i><small>deslizá para explorar</small></a>
+  </div>
+  <div class="final" id="heroFinal"><h1 class="display" id="h1"><span class="w" style="--i:0">la</span> <span class="w" style="--i:1">evolución</span><br><span class="w" style="--i:2">en</span> <span class="w" style="--i:3">el</span> <span class="w" style="--i:4"><em>cuidado</em></span> <span class="w" style="--i:5"><em>personal</em></span></h1></div>
+</section>
+</div>
+
+<section class="intro scr" id="intro" aria-labelledby="h-intro">
+  <div class="wrap intro-g">
+    <div>
+      <p class="eyebrow">Clean · cool · smart</p>
+      <h2 id="h-intro">simple, pero <em>efectiva.</em></h2>
+      <p class="lead">Skincare libre de sustancias potencialmente tóxicas, con bases naturales y activos biotecnológicos. Cuidar tu piel no es sumar productos: es elegir los adecuados.</p>
+      <div class="ctas"><a class="btn" href="productos.html">Comprar</a><a class="btn ghost" href="#rutina">Armá tu rutina</a></div>
+    </div>
+    <ul class="benef" aria-label="Por qué Nude">
+      <li><span class="n"><span class="dot"></span>01</span><h3>Libre de tóxicos</h3><p>Fórmulas clean que acompañan la barrera de tu piel.</p></li>
+      <li><span class="n"><span class="dot"></span>02</span><h3>Activos biotecnológicos</h3><p>Vitamina C estable, niacinamida 5%, ácido hialurónico, bakuchiol.</p></li>
+      <li><span class="n"><span class="dot"></span>03</span><h3>Resultados reales</h3><p>Rutinas simples que se adaptan a tus tiempos.</p></li>
+      <li><span class="n"><span class="dot"></span>04</span><h3>Envíos a todo el país</h3><p>3 cuotas sin interés o 20% off con transferencia.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 MÁS VENDIDOS + COMPRÁ POR NECESIDAD -->
+<section class="band scr" id="tienda" aria-labelledby="h-shop">
+  <div class="wrap">
+    <div class="shop-hd">
+      <div><p class="eyebrow">Esenciales que se vuelven favoritos</p><h2 id="h-shop">encontrá lo que <em>tu piel</em> necesita</h2></div>
+    </div>
+    <div class="chips" role="tablist" aria-label="Filtrar por necesidad" id="chips"></div>
+    <div class="rail" id="rail" tabindex="-1"></div>
+    <p class="sr" aria-live="polite" id="live"></p>
+    <div class="shop-ft"><a class="link" href="productos.html" id="seeAll">Ver todos los productos</a>
+      <div class="arrows"><button aria-label="Anterior" id="prev">←</button><button aria-label="Siguiente" id="next">→</button></div></div>
+  </div>
+</section>
+
+<!-- CATEGORÍAS (de la referencia) -->
+<section class="cats scr" aria-label="Categorías">
+  <div class="wrap cats-box" id="cats">
+    <ul>
+      <li><a href="productos.html#facial" data-c="0">facial<sup>06</sup></a></li>
+      <li><a href="productos.html#corporal" data-c="1">corporal<sup>02</sup></a></li>
+      <li><a href="productos.html#kits" data-c="2">kits y regalos<sup>03</sup></a></li>
+      <li><a href="productos.html#accesorios" data-c="3">accesorios<sup>03</sup></a></li>
+    </ul>
+    <figure class="float l" data-g="0" style="left:0;top:6%"><img src="img/crema.jpg" alt=""><span>Crema Porcelain</span></figure>
+    <figure class="float m" data-g="0" style="right:0;top:12%"><img src="img/ojo.jpg" alt=""><span>Contorno de ojos</span></figure>
+    <figure class="float s" data-g="0" style="right:9%;bottom:6%"><img src="img/pecas.jpg" alt=""><span>Sérums</span></figure>
+    <figure class="float m" data-g="1" style="left:3%;bottom:8%"><img src="img/espalda.jpg" alt=""><span>Óleo autobronceante</span></figure>
+    <figure class="float l" data-g="1" style="right:0;top:8%"><img src="img/scrub.jpg" alt=""><span>Crema corporal y de manos Velvet</span></figure>
+    <figure class="float l" data-g="2" style="left:0;top:10%"><img src="img/p/kit-facial-new-skin.jpg" alt=""><span>Kit New Skin</span></figure>
+    <figure class="float s" data-g="2" style="right:4%;bottom:10%"><img src="img/p/kit-facial-experiencia-completa.jpg" alt=""><span>Kit Facial Experiencia Completa</span></figure>
+    <figure class="float m" data-g="3" style="right:2%;top:16%"><img src="img/botella-mar.jpg" alt=""><span>Pads desmaquillantes</span></figure>
+    <figure class="float s" data-g="3" style="left:6%;bottom:12%"><img src="img/agua.jpg" alt=""><span>Toalla microfibra</span></figure>
+  </div>
+</section>
+
+
+
+<!-- 5 TU RUTINA EN ORDEN -->
+<section class="ritual scr" id="rutina" aria-labelledby="h-rut">
+  <div class="px calm" data-px><img src="img/playa.jpg" alt=""></div>
+  <div class="wrap">
+    <div class="ritual-hd glass"><p class="eyebrow">Tu ritual natural de cada día</p><h2 id="h-rut">tu rutina <em>en orden</em></h2><p>Cinco pasos, de la limpieza al protector. Sumá solo lo que te falta.</p></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="ritual-ft"><a class="btn glass" href="#kit" style="border-radius:999px">Llevá la rutina completa</a><a class="btn glass" href="rutinas.html" style="border-radius:999px">Ver más rutinas</a></div>
+  </div>
+</section>
+
+<!-- 7 KIT -->
+<section class="kit scr" id="kit" aria-labelledby="h-kit">
+  <div class="split-bg"></div>
+  <div class="split-img"><div class="px" data-px="0.08"><img src="img/kit.jpg" alt="Kit Facial New Skin: micelar, sérum, contorno de ojos y crema, con bolsita de tela nude" style="object-position:44% 66%"></div></div>
+  <div class="wrap split">
+      <div class="kit-txt">
+        <p class="eyebrow">Kit destacado</p>
+        <h2 id="h-kit">kit facial <em>new skin</em></h2>
+        <ul>
+          <li><span class="dot"></span>Agua Micelar Bifásica 300 cc</li>
+          <li><span class="dot"></span>Contorno de ojos Gleaming Eyes</li>
+          <li><span class="dot"></span>Crema Facial Porcelain</li>
+          <li><span class="dot"></span>Serum Multi-Active</li>
+        </ul>
+        <div class="kit-buy">
+          <div><span class="price">$ 93.450</span><p>$ 74.760 con transferencia</p><p style="margin-top:4px">3 cuotas sin interés</p></div>
+          <button class="btn light" data-add="kit-facial-new-skin">Comprar el kit</button>
+          <a class="kit-more" href="producto.html?p=kit-facial-new-skin">Ver detalle del kit</a>
+        </div>
+      </div>
+  </div>
+</section>
+
+<!-- 8 ACTIVOS -->
+<section class="band scr" id="activos" aria-labelledby="h-act">
+  <div class="wrap">
+    <div class="statement">
+      <p class="eyebrow">Activos con nombre</p>
+      <h2 id="h-act">del rostro al cuerpo, fórmulas simples con ingredientes <em>que tu piel entiende.</em></h2>
+      <p class="lead">Libres de sustancias potencialmente tóxicas, con bases naturales y activos biotecnológicos.</p>
+      <div class="swatch"><img src="img/crema.jpg" alt="Textura de crema sobre la piel" loading="lazy"></div>
+    </div>
+    <ul class="acts" id="acts"></ul>
+  </div>
+</section>
+
+<!-- 9 RESEÑAS -->
+<section class="reviews scr" aria-labelledby="h-rev">
+  <div class="px calm" data-px><img src="img/playa-orilla.jpg" alt=""></div>
+  <div class="wrap">
+    <div class="rev-hd glass">
+      <div><p class="eyebrow">Lo que dicen de Nude</p><h2 id="h-rev">experiencias <em>reales</em></h2></div>
+      <div class="rev-nav"><span id="revCount">01 / 08</span><button id="revPrev" aria-label="Reseña anterior">←</button><button id="revNext" aria-label="Reseña siguiente">→</button></div>
+    </div>
+    <div class="rev-track" id="revTrack" tabindex="0" aria-label="Reseñas, deslizá para ver más">
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · Instagram</p><blockquote>“Este Sérum Multi-Active es lo más. ¡Gracias, Nude!”</blockquote><footer><span>Ale</span><span>Serum Multi-Active</span></footer></article>
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · Instagram</p><blockquote>“La mejor crema corporal y de manos que probé hasta hoy. ¡Gracias, Nude!”</blockquote><footer><span>Coti</span><span>Crema Velvet</span></footer></article>
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · Instagram</p><blockquote>“El agua micelar de 300, la amo de verdad. Y el sérum Multi-Active.”</blockquote><footer><span>Lore</span><span>Agua Micelar</span></footer></article>
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · WhatsApp</p><blockquote>“Hoy me llegó mi caja. ¡Todo hermoso!”</blockquote><footer><span>Anto</span><span>Kit Nude</span></footer></article>
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · WhatsApp</p><blockquote>“¡Me encantaaa! Hoy lo pruebo.”</blockquote><footer><span>Vicky</span><span>Kit Nude</span></footer></article>
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · Instagram</p><blockquote>“Ya soy fan de tus productos.”</blockquote><footer><span>Pau</span><span>Productos Nude</span></footer></article>
+      <article class="rev glass"><p class="src"><span class="dot"></span>Mensaje real · Instagram</p><blockquote>“¡Re bien! Me encantan.”</blockquote><footer><span>Jesi</span><span>Productos Nude</span></footer></article>
+      <article class="rev glass cta"><h3>tu experiencia <em>también cuenta</em></h3><p>Si ya probaste Nude, contanos cómo te fue: tu mensaje puede ser el próximo.</p><a class="btn" href="https://wa.me/5493517033348" target="_blank" rel="noopener">Dejar mi reseña</a></article>
+    </div>
+    <div class="rev-bar"><i id="revBar"></i></div>
+  </div>
+</section>
+
+<!-- 10 INSTAGRAM -->
+<section class="dc scr" aria-labelledby="h-ig">
+  <div class="wrap">
+    <div class="mosaic">
+      <a class="big" href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/micelar.jpg" alt="Botella de Agua Micelar Nude en la orilla" loading="lazy" style="object-position:44% 66%"></a>
+      <div class="tile peach"><p class="eyebrow">Tu ritual de cada día</p><h2 id="h-ig">daily care <em>routine</em></h2></div>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/pecas.jpg" alt="Piel con pecas al sol" loading="lazy"></a>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/ojo.jpg" alt="Detalle del contorno de ojos" loading="lazy"></a>
+      <div class="tile terra"><p class="t">menos pasos,<br><em>más piel.</em></p></div>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/scrub.jpg" alt="Exfoliación suave en los labios" loading="lazy"></a>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/crema.jpg" alt="Crema aplicada en la mejilla" loading="lazy"></a>
+      <div class="tile white"><p class="t">enjoy <em>where you are.</em></p><a class="link" href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener">@nude.cosmeticaclean</a></div>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/espalda.jpg" alt="Mujer frente al mar" loading="lazy"></a>
+    </div>
+  </div>
+</section>
+
+<!-- 11 FAQ -->
+<section class="band scr" aria-labelledby="h-faq">
+  <div class="wrap faq">
+    <aside><p class="eyebrow">Ayuda</p><h2 id="h-faq">preguntas <em>frecuentes</em></h2><p>¿Otra duda? <a href="https://wa.me/5493517033348" target="_blank" rel="noopener" style="color:var(--acqua-ink)">Escribinos por WhatsApp</a></p></aside>
+    <div><div id="faq"></div><a class="btn" href="faqs.html" style="margin-top:36px">Ver más preguntas</a></div>
+  </div>
+</section>
+
+<!-- 12 NEWSLETTER -->
+<section class="close scr" id="nosotras" aria-labelledby="h-nl">
+  <div class="split-bg"></div>
+  <div class="split-img"><div class="px" data-px><img src="img/espalda.jpg" alt=""></div></div>
+  <div class="wrap split">
+  <div class="close-txt">
+    <p class="eyebrow">Comunidad Nude</p>
+    <h2 id="h-nl">sumate <em>al ritual</em></h2>
+    <p>Rutinas, lanzamientos y beneficios, sin spam.</p>
+    <form class="nl" id="nl" novalidate>
+      <label for="mail">Tu mail</label>
+      <div class="f"><input id="mail" type="email" placeholder="nombre@mail.com" autocomplete="email" required><button aria-label="Suscribirme">→</button></div>
+      <p class="msg" id="nlmsg" role="status"></p>
+      <p class="fine">Podés darte de baja cuando quieras.</p>
+    </form>
+  </div>
+  </div>
+</section>
+</main>
+
+<!-- 13 FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div><a class="logo" href="#" aria-label="Nude, inicio"><svg><use href="#nudeLogo"/></svg></a><p>Cosmética clean, cool &amp; smart. Fórmulas libres de sustancias potencialmente tóxicas, con bases naturales y activos biotecnológicos. Envíos a todo el país.</p></div>
+      <div><h4>Explorá</h4><ul><li><a href="productos.html">Productos</a></li><li><a href="rutinas.html">Rutinas</a></li><li><a href="#activos">Ingredientes</a></li><li><a href="faqs.html">FAQs</a></li><li><a href="productos.html#kits">Kits y regalos</a></li><li><a href="#nosotras">Nosotras</a></li></ul></div>
+      <div><h4>Ayuda</h4><ul><li><a href="faqs.html#cambios">Cambios y devoluciones</a></li><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li><a href="terminos.html#arrepentimiento">Botón de arrepentimiento</a></li></ul></div>
+      <div><h4>Hablamos por acá</h4><ul><li><a href="https://wa.me/5493517033348" target="_blank" rel="noopener">WhatsApp +54 9 351 703-3348</a></li><li><a href="mailto:nudecosmeticaclean@gmail.com">nudecosmeticaclean@gmail.com</a></li><li><a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener">@nude.cosmeticaclean</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 NUDE Cosmética Clean. · Diseñado y desarrollado por <a href="https://somoskosmos.com/" target="_blank" rel="noopener">Somos Kosmos</a></span><span>Mendiolaza, Córdoba · <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los consumidores</a></span></div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/5493517033348" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5.1.1 1.7 2.6 4.1 3.7 1.5.6 2.1.7 2.9.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3z"/></svg></a>
+<div class="toast" id="toast" role="status"><span class="dot"></span><span id="toastTxt">Agregado al carrito</span></div>

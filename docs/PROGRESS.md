@@ -614,3 +614,19 @@ marca y se revisa después; no se cambia ahora.
 - Pie sin CUIT (Soledad lo había pedido igual que su tienda).
 - Reseñas con nombres (incluida "Coti"): confirmar que son mensajes reales y publicables.
 - SEO: el H1 pasa a ser "la evolución en el cuidado personal" (antes decía qué vende la tienda).
+
+## Home = HTML de Coti tal cual (2026-12-10)
+Fede vio en vivo que la home no se veía ni funcionaba igual que el diseño de Coti. Causa: se había
+reescrito en React/Tailwind (con clases renombradas y JS movido) y se le sumaron ajustes de velocidad
+que cambiaban el comportamiento (frase e intro diferidas, `content-visibility`). Además usaba la
+Montserrat variable con peso 200; Coti carga la de Google sin 200, así que los títulos se ven en 300.
+
+Ahora la home es su HTML literal en `coti/` (estilos, marcado y scripts), armado por `app/page.tsx` con
+reemplazos explícitos solo para sistemas (links reales, fotos, precios del catálogo, carrito, GA). El
+resto del sitio pasó a `app/(sitio)/` con su header, pie y Tailwind; la home no los carga.
+
+| Check | Resultado |
+|---|---|
+| Comparación contra el HTML de Coti (capturas, 1366×850 y 390×844, 17–19 posiciones) | ✅ 0–0,2 % de píxeles distintos (recompresión de fotos y precios) |
+| `verify.sh` | ❌ PASS=22 FAIL=4: 3 por "3 cuotas" (choque aceptado) y LCP mobile 2,71 s |
+| LCP | Su diseño pinta todo de entrada (blur, secciones apiladas): Style & Layout + render ≈ 1,6 s en CPU lenta. Se sumó solo lo invisible (lazy en fotos fuera de pantalla, precarga de su fuente 300, sin precarga de la fuente del resto del sitio): 3,83 → 2,71 s. Bajarlo más exige cambiar cómo se dibuja: decisión de Fede |

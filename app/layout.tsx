@@ -3,18 +3,17 @@ import { Montserrat } from 'next/font/google';
 import { BUILD_ID } from '@/lib/build-id';
 import { site } from '@/lib/site';
 import { organizationJsonLd } from '@/lib/jsonld';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
 import { JsonLd } from '@/components/JsonLd';
 import { GA4 } from '@/components/GA4';
 import { IdentityRedirect } from '@/components/IdentityRedirect';
-import './globals.css';
 
 // Montserrat variable (light 200–500 en un solo archivo), servida por next/font desde el propio sitio.
 // La itálica (solo acentos de títulos) va en otra instancia sin precarga: no compite con el hero.
 const montserrat = Montserrat({
   subsets: ['latin'],
   display: 'swap',
+  // Sin precarga: la home (HTML de Coti) no usa esta fuente y la precarga le comía ancho de banda.
+  preload: false,
   variable: '--font-montserrat',
 });
 const montserratItalic = Montserrat({
@@ -52,9 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <GA4 />
         <IdentityRedirect />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        {/* Header, pie y estilos del sitio van en app/(sitio)/layout.tsx. La home (app/page.tsx) es el
+            HTML de Coti tal cual, con su propio header y pie. */}
+        {children}
       </body>
     </html>
   );

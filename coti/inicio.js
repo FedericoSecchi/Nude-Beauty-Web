@@ -1,0 +1,1 @@
+if(/^#(activos|kit|nosotras|rutina|faq|resenas|categorias|intro)$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){history.scrollRestoration='manual';document.documentElement.classList.add('jumping')}

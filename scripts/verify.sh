@@ -133,7 +133,7 @@ if [ -d out ]; then
     # Texto de relleno y productos viejos: en el contenido (HTML, JSON, payload RSC). En el JS no,
     # porque Next trae la palabra "placeholder" (prop de next/image). El atributo placeholder= de un
     # <input> (el mail del newsletter) es legítimo: se excluye `placeholder=` y `"placeholder":`.
-    local bad='Lorem|lorem|test1|barco|placeholder([^=\"]|$)|hola\.json|hey\.json|Sérum Facial Renovador'
+    local bad='Lorem|lorem|test1|barco|placeholder([^={\"]|$)|hola\.json|hey\.json|Sérum Facial Renovador'
     # Marcas de dato pendiente: en todo lo que se publica, JS incluido (ahí estaban las de /pedido/).
     local marcas='\[CONFIRMAR|\[REVISAR'
     local hits

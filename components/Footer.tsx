@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { site } from '@/lib/site';
 import { urls } from '@/lib/urls';
 import { waLink, waMessages } from '@/lib/whatsapp';
@@ -13,9 +12,9 @@ export function Footer() {
       <div className="container">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
-            <Link href={urls.home} aria-label="NUDE Cosmética Clean, inicio" className="mb-4 inline-block text-[#80634F]">
+            <a href={urls.home} aria-label="NUDE Cosmética Clean, inicio" className="mb-4 inline-block text-[#80634F]">
               <Logo className="block h-[34px] w-auto" />
-            </Link>
+            </a>
             <p className="max-w-[30ch] text-muted-ink">
               Cosmética clean, cool &amp; smart. Fórmulas libres de sustancias potencialmente tóxicas, con
               bases naturales y activos biotecnológicos. Envíos a todo el país.
@@ -24,21 +23,21 @@ export function Footer() {
           <div>
             <h2 className={titulo}>Explorá</h2>
             <ul className="grid gap-2">
-              <li><Link href={urls.productos} className={link}>Productos</Link></li>
-              <li><Link href="/#rutina" className={link}>Rutinas</Link></li>
-              <li><Link href="/#activos" className={link}>Ingredientes</Link></li>
-              <li><Link href="/#faq" className={link}>FAQs</Link></li>
-              <li><Link href={`${urls.productos}#sets`} className={link}>Kits y regalos</Link></li>
-              <li><Link href="/#nosotras" className={link}>Nosotras</Link></li>
+              <li><a href={urls.productos} className={link}>Productos</a></li>
+              <li><a href="/#rutina" className={link}>Rutinas</a></li>
+              <li><a href="/#activos" className={link}>Ingredientes</a></li>
+              <li><a href="/#faq" className={link}>FAQs</a></li>
+              <li><a href={`${urls.productos}#sets`} className={link}>Kits y regalos</a></li>
+              <li><a href="/#nosotras" className={link}>Nosotras</a></li>
             </ul>
           </div>
           <div>
             <h2 className={titulo}>Ayuda</h2>
             <ul className="grid gap-2">
-              <li><Link href={urls.cambios} className={link}>Cambios y devoluciones</Link></li>
-              <li><Link href={urls.terminos} className={link}>Términos y condiciones</Link></li>
-              <li><Link href={urls.privacidad} className={link}>Política de privacidad</Link></li>
-              <li><Link href={urls.arrepentimiento} className={link}>Botón de arrepentimiento</Link></li>
+              <li><a href={urls.cambios} className={link}>Cambios y devoluciones</a></li>
+              <li><a href={urls.terminos} className={link}>Términos y condiciones</a></li>
+              <li><a href={urls.privacidad} className={link}>Política de privacidad</a></li>
+              <li><a href={urls.arrepentimiento} className={link}>Botón de arrepentimiento</a></li>
             </ul>
           </div>
           <div className="col-span-2 md:col-span-1">

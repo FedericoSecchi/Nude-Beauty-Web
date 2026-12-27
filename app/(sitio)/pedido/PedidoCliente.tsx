@@ -25,7 +25,7 @@ interface PedidoPublico {
   cbu?: string | null;
   titular?: string | null;
   // direccionRetiro: solo en pedidos con retiro (la manda estado-pedido; no está en el sitio).
-  entrega: { modo: 'envio' | 'retiro'; zona: string; direccionRetiro?: string };
+  entrega: { modo: 'envio' | 'retiro'; zona: string; direccionRetiro?: string; envioGratis?: boolean };
   creado: string;
 }
 
@@ -265,7 +265,7 @@ export function PedidoCliente() {
           ))}
           <div className="flex justify-between">
             <span>{estado.entrega.modo === 'retiro' ? 'Retiro' : 'Envío'}</span>
-            <span>{estado.envio > 0 ? formatARS(estado.envio) : estado.entrega.modo === 'retiro' ? 'Gratis' : 'a coordinar'}</span>
+            <span>{estado.envio > 0 ? formatARS(estado.envio) : estado.entrega.modo === 'retiro' || estado.entrega.envioGratis ? 'Gratis' : 'a coordinar'}</span>
           </div>
           <div className="flex justify-between font-heading text-lg text-charcoal pt-2 border-t border-border">
             <span>Total</span><span data-testid="total">{formatARS(estado.total)}</span>

@@ -1,4 +1,6 @@
 // Validación del payload de crear-pedido (antes de recalcular precios en el servidor).
+import { normalizarCp } from '../../../lib/shipping';
+
 export const CANTIDAD_MAX = 20;
 export const NOTAS_MAX = 500;
 
@@ -43,7 +45,16 @@ export function validarPayload(payload: any): void {
   if (!payload.entrega || !payload.entrega.modo) throw new Error('entrega requerida');
   if (payload.entrega.modo === 'envio') {
     assertString(payload.entrega.zonaId, 'zona de envío', 40);
-    assertString(payload.entrega.direccion, 'dirección', 200);
+    const { servicio } = payload.entrega;
+    if (servicio !== undefined && servicio !== 'sucursal' && servicio !== 'domicilio') {
+      throw new Error('forma de envío inválida');
+    }
+    if (servicio && !normalizarCp(String(payload.entrega.cp ?? ''))) throw new Error('código postal inválido');
+    if (servicio === 'sucursal') {
+      if (payload.entrega.sucursal) assertString(payload.entrega.sucursal, 'sucursal', 200);
+    } else {
+      assertString(payload.entrega.direccion, 'dirección', 200);
+    }
     assertString(payload.entrega.localidad, 'localidad', 120);
     assertString(payload.entrega.provincia, 'provincia', 120);
     assertString(payload.entrega.cp, 'código postal', 20);

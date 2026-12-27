@@ -12,7 +12,17 @@ import {
   precioConTransferencia,
   type MedioPago,
 } from '@/lib/pricing';
-import { calcularEnvio, listarOpciones, ShippingError } from '@/lib/shipping';
+import {
+  calcularEnvio,
+  listarOpciones,
+  llevaEnvioGratisSucursal,
+  nombreEntrega,
+  normalizarCp,
+  SERVICIOS_ENVIO,
+  ShippingError,
+  type EnvioCalculado,
+  type ServicioEnvio,
+} from '@/lib/shipping';
 import type { AjustesEnvios, AjustesTienda, Producto } from '@/lib/types';
 import { armarPedidoWhatsapp, type PedidoWhatsapp } from '@/lib/pedido-whatsapp';
 import { waLink } from '@/lib/whatsapp';
@@ -37,7 +47,21 @@ interface ProductoResumen {
   disponible: boolean;
   imagen: string | null;
   variantes: string[];
+  envioGratisSucursal: boolean;
 }
+
+/** Respuesta de cotizar-envio. costo null = a coordinar por WhatsApp. */
+interface OpcionServicio {
+  servicio: ServicioEnvio;
+  costo: number | null;
+  gratis: boolean;
+  plazoTexto: string;
+}
+
+const NOMBRE_SERVICIO: Record<ServicioEnvio, string> = {
+  sucursal: 'Retirás en una sucursal de correo',
+  domicilio: 'A domicilio por correo',
+};
 
 interface Props {
   productos: ProductoResumen[];
@@ -102,7 +126,10 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
     localidad: '',
     provincia: '',
     cp: '',
+    sucursal: '',
   });
+  const [servicio, setServicio] = useState<ServicioEnvio | null>(null);
+  const [cotizacion, setCotizacion] = useState<{ clave: string; opciones: OpcionServicio[] } | null>(null);
   const [terminos, setTerminos] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -129,6 +156,43 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
     );
     eventoEcommerce('view_cart', its.reduce((s, i) => s + i.price * i.quantity, 0), its);
   }, [items, productos]);
+
+  // Zonas sin costo fijo: el envío se cotiza en el servidor con el código postal. La clave identifica
+  // qué se cotizó, para no mostrar nunca el precio de otro destino o de otro carrito.
+  const porCorreo = opcionesEnvio.find((o) => o.id === opcionId)?.modo === 'coordinar';
+  const cp = normalizarCp(comprador.cp);
+  const claveCotizacion =
+    porCorreo && cp && items?.length
+      ? JSON.stringify([opcionId, cp, items.map((i) => [i.slug, i.cantidad])])
+      : null;
+  useEffect(() => {
+    if (!claveCotizacion) return;
+    const [zonaId, cpDestino, lineas] = JSON.parse(claveCotizacion) as [string, string, [string, number][]];
+    const corte = new AbortController();
+    const espera = setTimeout(async () => {
+      let opciones: OpcionServicio[] = [];
+      try {
+        const res = await fetch('/.netlify/functions/cotizar-envio', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            zonaId,
+            cp: cpDestino,
+            items: lineas.map(([slug, cantidad]) => ({ slug, cantidad })),
+          }),
+          signal: corte.signal,
+        });
+        if (res.ok) opciones = ((await res.json()) as { opciones?: OpcionServicio[] }).opciones ?? [];
+      } catch {
+        /* sin cotización: queda a coordinar */
+      }
+      if (!corte.signal.aborted) setCotizacion({ clave: claveCotizacion, opciones });
+    }, 400);
+    return () => {
+      clearTimeout(espera);
+      corte.abort();
+    };
+  }, [claveCotizacion]);
 
   if (items === null) return <p className="text-muted-ink">Cargando…</p>;
 
@@ -187,6 +251,13 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
   let descuentos: { motivo: string; monto: number }[] = [];
   let costoEnvio = 0;
   let errorPreview: string | null = null;
+  const gratisSucursal = llevaEnvioGratisSucursal(items, productos);
+  const cotizando = Boolean(claveCotizacion) && cotizacion?.clave !== claveCotizacion;
+  const cotizado = (s: ServicioEnvio) =>
+    cotizacion && cotizacion.clave === claveCotizacion
+      ? cotizacion.opciones.find((o) => o.servicio === s)
+      : undefined;
+  let envio: EnvioCalculado | null = null;
   try {
     const lineas = calcularLineas(
       itemsNormalizados.map((i) => ({ slug: i.slug, cantidad: i.cantidad, variante: i.variante })),
@@ -195,10 +266,16 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
     const dres = calcularDescuentos(lineas, tienda, medio);
     descuentos = dres.descuentos;
     subtotal = lineas.reduce((s, l) => s + l.subtotal, 0);
-    const envio = calcularEnvio(
-      esRetiro ? { modo: 'retiro' } : { modo: 'envio', zonaId },
+    envio = calcularEnvio(
+      esRetiro
+        ? { modo: 'retiro' }
+        : { modo: 'envio', zonaId, servicio: servicio ?? undefined, gratisSucursal },
       envios,
     );
+    const c = envio.servicio && envio.requiereCoordinacion ? cotizado(envio.servicio) : undefined;
+    if (c && c.costo !== null) {
+      envio = { ...envio, costo: c.costo, plazoTexto: c.plazoTexto, requiereCoordinacion: false };
+    }
     costoEnvio = envio.costo;
   } catch (err) {
     if (err instanceof PricingError || err instanceof ShippingError) {
@@ -209,17 +286,31 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
   }
   const totalDescuentos = descuentos.reduce((s, d) => s + d.monto, 0);
   const total = subtotal - totalDescuentos + costoEnvio;
+  // Por correo hay que saber a dónde va y cómo lo recibe antes de seguir.
+  const faltaEntrega = porCorreo
+    ? !cp
+      ? 'Poné tu código postal para ver el envío.'
+      : !servicio
+        ? 'Elegí si lo retirás en una sucursal o te llega a tu casa.'
+        : null
+    : null;
+  const entregaLista = !faltaEntrega && !(porCorreo && cotizando);
 
   // Modo WhatsApp: el mensaje sale del mismo cálculo (lib/pricing) que el checkout.
   let pedidoWa: PedidoWhatsapp | null = null;
   const opcionElegida = opcionesEnvio.find((o) => o.id === opcionId);
-  if (modoWhatsapp && !errorPreview && opcionElegida && todosDisponibles) {
+  if (modoWhatsapp && !errorPreview && opcionElegida && todosDisponibles && entregaLista) {
     try {
       pedidoWa = armarPedidoWhatsapp(
         itemsNormalizados.map((i) => ({ slug: i.slug, cantidad: i.cantidad, variante: i.variante })),
         productosCat,
         tienda,
-        { nombre: opcionElegida.nombre, costo: costoEnvio, retiro: esRetiro },
+        {
+          nombre: envio?.servicio ? `${opcionElegida.nombre}, ${NOMBRE_SERVICIO[envio.servicio].toLowerCase()} (CP ${cp})` : opcionElegida.nombre,
+          costo: costoEnvio,
+          retiro: esRetiro,
+          gratis: envio?.gratis,
+        },
         { nombre: comprador.nombre, telefono: comprador.telefono, email: comprador.email, dni: comprador.dni },
       );
     } catch {
@@ -317,7 +408,12 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
         : {
             modo: 'envio' as const,
             zonaId: opcionId,
-            direccion: comprador.direccion,
+            ...(envio?.servicio
+              ? { servicio: envio.servicio, costoMostrado: envio.requiereCoordinacion ? null : envio.costo }
+              : {}),
+            ...(envio?.servicio === 'sucursal'
+              ? { sucursal: comprador.sucursal || undefined }
+              : { direccion: comprador.direccion }),
             localidad: comprador.localidad,
             provincia: comprador.provincia,
             cp: comprador.cp,
@@ -334,7 +430,15 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+        const body = (await res.json().catch(() => ({}))) as { error?: string; envio?: OpcionServicio };
+        // El envío cambió desde que se cotizó: se muestra el nuevo y confirma otra vez.
+        const nuevo = body.envio;
+        if (nuevo && claveCotizacion) {
+          setCotizacion((previa) => ({
+            clave: claveCotizacion,
+            opciones: [...(previa?.opciones ?? []).filter((o) => o.servicio !== nuevo.servicio), nuevo],
+          }));
+        }
         throw new Error(body.error || `HTTP ${res.status}`);
       }
       const data = (await res.json()) as {
@@ -440,11 +544,62 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
                 {o.aclaracion ? <span className="block text-xs text-muted-ink mt-1">{o.aclaracion}</span> : null}
               </span>
               <span className="font-medium">
-                {o.modo === 'coordinar' ? 'a coordinar' : o.costo === 0 ? 'Gratis' : formatARS(o.costo)}
+                {o.modo === 'coordinar' ? 'según tu CP' : o.costo === 0 ? 'Gratis' : formatARS(o.costo)}
               </span>
             </label>
           ))}
         </div>
+        {porCorreo ? (
+          <div className="mt-4 border border-border rounded p-4 space-y-3" data-testid="envio-correo">
+            <label className="block">
+              <span className="block text-sm mb-1">Tu código postal</span>
+              <input
+                autoComplete="postal-code"
+                maxLength={8}
+                value={comprador.cp}
+                onChange={(e) => setComprador({ ...comprador, cp: e.target.value })}
+                className="w-40 rounded border border-border bg-card px-3 py-2"
+              />
+            </label>
+            {cp ? (
+              <div className="grid gap-2">
+                {SERVICIOS_ENVIO.map((s) => {
+                  const c = cotizado(s);
+                  const gratis = s === 'sucursal' && gratisSucursal;
+                  return (
+                    <label
+                      key={s}
+                      className={`border rounded p-3 cursor-pointer flex items-start gap-3 ${servicio === s ? 'border-charcoal bg-soft' : 'border-border'}`}
+                    >
+                      <input
+                        type="radio"
+                        name="servicio"
+                        value={s}
+                        checked={servicio === s}
+                        onChange={() => setServicio(s)}
+                        className="mt-1"
+                      />
+                      <span className="flex-1">
+                        <span className="block font-medium">{NOMBRE_SERVICIO[s]}</span>
+                        {c?.plazoTexto ? <span className="block text-sm text-muted-ink">{c.plazoTexto}</span> : null}
+                      </span>
+                      <span className="font-medium" data-testid={`costo-${s}`}>
+                        {gratis
+                          ? 'Gratis'
+                          : cotizando
+                            ? 'Calculando…'
+                            : c && c.costo !== null
+                              ? formatARS(c.costo)
+                              : 'a coordinar'}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : null}
+            {faltaEntrega ? <p className="text-sm text-muted-ink">{faltaEntrega}</p> : null}
+          </div>
+        ) : null}
       </section>
 
       {modoWhatsapp ? null : (
@@ -497,7 +652,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
         ))}
         <div className="flex justify-between">
           <span>{esRetiro ? 'Retiro' : 'Envío'}</span>
-          <span>{costoEnvio > 0 ? formatARS(costoEnvio) : esRetiro ? 'Gratis' : 'a coordinar'}</span>
+          <span>{costoEnvio > 0 ? formatARS(costoEnvio) : esRetiro || envio?.gratis ? 'Gratis' : 'a coordinar'}</span>
         </div>
         <div className="flex justify-between font-heading text-lg text-charcoal mt-2 pt-2 border-t border-border">
           <span>{modoWhatsapp ? 'Total con transferencia' : 'Total'}</span>
@@ -575,7 +730,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
         <button
           type="button"
           onClick={empezarCheckout}
-          disabled={!todosDisponibles || Boolean(errorPreview)}
+          disabled={!todosDisponibles || Boolean(errorPreview) || !entregaLista}
           className="btn-primary w-full"
         >
           Siguiente: tus datos
@@ -629,16 +784,28 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
 
           {!esRetiro ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block sm:col-span-2">
-                <span className="block text-sm mb-1">Dirección (calle y número)</span>
-                <input
-                  required
-                  autoComplete="street-address"
-                  value={comprador.direccion}
-                  onChange={(e) => setComprador({ ...comprador, direccion: e.target.value })}
-                  className="w-full rounded border border-border bg-card px-3 py-2"
-                />
-              </label>
+              {envio?.servicio === 'sucursal' ? (
+                <label className="block sm:col-span-2">
+                  <span className="block text-sm mb-1">Sucursal que te queda cómoda (opcional)</span>
+                  <input
+                    maxLength={200}
+                    value={comprador.sucursal}
+                    onChange={(e) => setComprador({ ...comprador, sucursal: e.target.value })}
+                    className="w-full rounded border border-border bg-card px-3 py-2"
+                  />
+                </label>
+              ) : (
+                <label className="block sm:col-span-2">
+                  <span className="block text-sm mb-1">Dirección (calle y número)</span>
+                  <input
+                    required
+                    autoComplete="street-address"
+                    value={comprador.direccion}
+                    onChange={(e) => setComprador({ ...comprador, direccion: e.target.value })}
+                    className="w-full rounded border border-border bg-card px-3 py-2"
+                  />
+                </label>
+              )}
               <label className="block">
                 <span className="block text-sm mb-1">Localidad</span>
                 <input
@@ -659,16 +826,18 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
                   className="w-full rounded border border-border bg-card px-3 py-2"
                 />
               </label>
-              <label className="block">
-                <span className="block text-sm mb-1">Código postal</span>
-                <input
-                  required
-                  autoComplete="postal-code"
-                  value={comprador.cp}
-                  onChange={(e) => setComprador({ ...comprador, cp: e.target.value })}
-                  className="w-full rounded border border-border bg-card px-3 py-2"
-                />
-              </label>
+              {porCorreo ? null : (
+                <label className="block">
+                  <span className="block text-sm mb-1">Código postal</span>
+                  <input
+                    required
+                    autoComplete="postal-code"
+                    value={comprador.cp}
+                    onChange={(e) => setComprador({ ...comprador, cp: e.target.value })}
+                    className="w-full rounded border border-border bg-card px-3 py-2"
+                  />
+                </label>
+              )}
             </div>
           ) : null}
 
@@ -690,7 +859,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
 
           {error ? <p role="status" className="text-destructive text-sm">{error}</p> : null}
 
-          <button type="submit" className="btn-primary w-full" disabled={enviando || !terminos}>
+          <button type="submit" className="btn-primary w-full" disabled={enviando || !terminos || !entregaLista}>
             {enviando
               ? 'Confirmando…'
               : mpHabilitado && medio === 'mercadopago'

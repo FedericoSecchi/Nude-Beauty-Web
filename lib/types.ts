@@ -37,6 +37,10 @@ export interface Producto {
   avisoPatch?: boolean;
   tiendanubeUrl?: string;
   fichaCorta?: boolean;
+  /** Peso ya envasado, en gramos. Sin este dato no se puede cotizar el envío por correo. */
+  pesoGramos?: number | null;
+  /** Un pedido que lo incluye viaja gratis a sucursal de correo (los kits; Soledad, 26-12-2026). */
+  envioGratisSucursal?: boolean;
 }
 
 export interface AjustesTienda {
@@ -64,6 +68,17 @@ export interface ZonaEnvio {
   modo: 'fijo' | 'coordinar';
 }
 
+/** Caja en la que despacha Soledad (cm y gramos). */
+export interface CajaEnvio {
+  largo: number;
+  ancho: number;
+  alto: number;
+  /** Peso de la caja con el relleno, sin productos. null = sin dato: no se cotiza. */
+  pesoGramos: number | null;
+  /** Cuántos productos entran. null = sin dato: no se cotiza. Un kit cuenta por los que trae. */
+  maxProductos: number | null;
+}
+
 export interface AjustesEnvios {
   zonas: ZonaEnvio[];
   retiro: {
@@ -73,4 +88,7 @@ export interface AjustesEnvios {
     costo: number;
   };
   envioGratisDesde: number | null;
+  caja?: CajaEnvio | null;
+  /** Código postal desde donde despacha Soledad. */
+  cpOrigen?: string | null;
 }

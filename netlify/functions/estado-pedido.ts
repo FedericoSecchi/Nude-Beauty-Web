@@ -47,6 +47,7 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
     entrega: {
       modo: pedido.entrega.modo,
       zona: pedido.entrega.zona,
+      ...(pedido.entrega.envioGratis ? { envioGratis: true } : {}),
       ...(pedido.entrega.modo === 'retiro' && pedido.entrega.direccionRetiro
         ? { direccionRetiro: pedido.entrega.direccionRetiro }
         : {}),

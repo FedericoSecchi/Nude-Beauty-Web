@@ -64,6 +64,7 @@ collections:
         max: 10
         field: { name: imagen, label: Foto, widget: image }
       - { name: tamano, label: Tamaño, hint: "Ejemplo: 30 ml. Si no lo sabés, dejalo vacío.", widget: string, required: false }
+      - { name: pesoGramos, label: Peso envasado (en gramos), hint: "Con el frasco y la tapa, sin la caja de envío. La web lo usa para cotizar el correo. En un kit podés dejarlo vacío: suma lo que pesan sus productos.", widget: number, value_type: int, min: 1, step: 1, required: false }
       - { name: variantes, label: Tonos, hint: "Solo si el producto viene en varios tonos (como el gloss): agregá uno por cada tono. Si no tiene, dejalo vacío.", widget: list, required: false, field: { name: tono, label: Tono, widget: string } }
       - { name: resumen, label: Descripción corta, widget: text }
       - { name: ingredientes, label: Ingredientes, widget: text }
@@ -111,6 +112,7 @@ collections:
               - { name: title, label: Title (Google), widget: string, required: false }
               - { name: description, label: Description (Google), widget: text, required: false }
           - { name: avisoPatch, label: Aviso de prueba de parche, widget: boolean, default: true, required: false }
+          - { name: envioGratisSucursal, label: Envío gratis a sucursal de correo, widget: boolean, default: false, required: false }
           - { name: fichaCorta, label: Ficha corta, widget: boolean, default: false, required: false }
           - { name: tiendanubeUrl, label: URL en Tiendanube (plan B), widget: string, required: false }
 
@@ -190,10 +192,23 @@ collections:
               - { name: direccionTexto, label: Días y horario (se ve en la web), hint: "Ejemplo: Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h. No pongas la dirección acá: esto lo ve cualquiera.", widget: string, required: false }
               - { name: direccionPrivada, label: Dirección exacta (no se ve en la web), hint: "Solo la ve quien ya hizo un pedido con retiro: en la página del pedido, en el mensaje de WhatsApp y en el aviso del pedido.", widget: string, required: false }
               - { name: costo, label: Costo (0 si es gratis), widget: number, value_type: int, min: 0, required: false }
+          - name: caja
+            label: Caja de envío
+            hint: "La web la usa para cotizar el correo. Si falta un dato, el envío queda «a coordinar»."
+            widget: object
+            collapsed: false
+            required: false
+            fields:
+              - { name: largo, label: Largo (cm), widget: number, value_type: int, min: 1, required: false }
+              - { name: ancho, label: Ancho (cm), widget: number, value_type: int, min: 1, required: false }
+              - { name: alto, label: Alto (cm), widget: number, value_type: int, min: 1, required: false }
+              - { name: pesoGramos, label: Peso de la caja vacía con el relleno (en gramos), widget: number, value_type: int, min: 1, required: false }
+              - { name: maxProductos, label: Cuántos productos entran, hint: "Un kit cuenta por los productos que trae.", widget: number, value_type: int, min: 1, required: false }
           - name: avanzado
             label: "Avanzado: no tocar (lo maneja Kosmos)"
             widget: object
             collapsed: true
             required: false
             fields:
+              - { name: cpOrigen, label: Código postal de despacho, widget: string, required: false }
               - { name: envioGratisDesde, label: Envío gratis desde (vacío = no hay), widget: number, value_type: int, required: false }

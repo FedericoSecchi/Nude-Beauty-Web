@@ -72,7 +72,15 @@
     "direccionPrivada": "Cádiz 445, Mendiolaza, CP 5107",
     "costo": 0
   },
+  "caja": {
+    "largo": 16,
+    "ancho": 16,
+    "alto": 16,
+    "pesoGramos": null,
+    "maxProductos": 5
+  },
   "avanzado": {
+    "cpOrigen": "5107",
     "envioGratisDesde": null
   }
 }

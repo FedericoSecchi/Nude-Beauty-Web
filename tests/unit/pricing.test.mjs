@@ -288,7 +288,7 @@ test('listarOpciones · con retiro habilitado lo agrega al final', () => {
 });
 
 
-// --- Proveedor de envíos (interfaz lista, sin integración) ---
+// --- Proveedor de envíos ---
 const ENVIOS_PROV = {
   zonas: [
     { id: 'eco', nombre: 'Eco', provincias: [], costo: 3500, plazoTexto: '', aclaracion: '', modo: 'fijo' },
@@ -296,34 +296,70 @@ const ENVIOS_PROV = {
   ],
   retiro: { habilitado: true, direccionTexto: 'Retiro gratis', costo: 0 },
   envioGratisDesde: null,
+  cpOrigen: '5107',
 };
-const DESTINO = { cp: '5000', localidad: 'X', provincia: 'Córdoba', items: [{ slug: 'a', cantidad: 1 }] };
+const DESTINO = { cp: '5000', paquete: { pesoGramos: 500, largo: 16, ancho: 16, alto: 16 } };
 
-test('cotizarEnvio · sin proveedores (hoy): igual que calcularEnvio', async () => {
-  const r = await shipping.cotizarEnvio({ modo: 'envio', zonaId: 'pais' }, ENVIOS_PROV, DESTINO);
+const PAIS = { modo: 'envio', zonaId: 'pais', servicio: 'domicilio' };
+
+test('cotizarEnvio · sin proveedores: igual que calcularEnvio', async () => {
+  const r = await shipping.cotizarEnvio(PAIS, ENVIOS_PROV, DESTINO);
   assert.equal(r.costo, 0);
   assert.equal(r.requiereCoordinacion, true);
-  assert.equal(shipping.PROVEEDORES_ENVIO.length, 0);
 });
 
 test('cotizarEnvio · un proveedor cotiza las zonas a coordinar, no las fijas ni el retiro', async () => {
   const pedidos = [];
-  const prov = { id: 'correo-prueba', cotizar: async (s) => (pedidos.push(s.zona.id), { costo: 7200.4, plazoTexto: '5 días' }) };
-  const r = await shipping.cotizarEnvio({ modo: 'envio', zonaId: 'pais' }, ENVIOS_PROV, DESTINO, [prov]);
+  const prov = { id: 'correo-prueba', cotizar: async (s) => (pedidos.push([s.zona.id, s.servicio, s.cpOrigen, s.cp]), { costo: 7200.4, plazoTexto: '5 días' }) };
+  const r = await shipping.cotizarEnvio(PAIS, ENVIOS_PROV, { ...DESTINO, cp: 'X5000ABC' }, [prov]);
   assert.deepEqual([r.costo, r.requiereCoordinacion, r.proveedor], [7200, false, 'correo-prueba']);
-  const fija = await shipping.cotizarEnvio({ modo: 'envio', zonaId: 'eco' }, ENVIOS_PROV, DESTINO, [prov]);
+  const fija = await shipping.cotizarEnvio({ ...PAIS, zonaId: 'eco' }, ENVIOS_PROV, DESTINO, [prov]);
   assert.equal(fija.costo, 3500);
   const retiro = await shipping.cotizarEnvio({ modo: 'retiro' }, ENVIOS_PROV, null, [prov]);
   assert.equal(retiro.costo, 0);
-  assert.deepEqual(pedidos, ['pais']);
+  assert.deepEqual(pedidos, [['pais', 'domicilio', '5107', '5000']]);
 });
 
-test('cotizarEnvio · proveedor caído o sin cobertura: queda a coordinar', async () => {
+test('cotizarEnvio · proveedor caído, sin cobertura o sin paquete: queda a coordinar', async () => {
   const caido = { id: 'x', cotizar: async () => { throw new Error('timeout'); } };
   const sinCobertura = { id: 'y', cotizar: async () => null };
-  const r = await shipping.cotizarEnvio({ modo: 'envio', zonaId: 'pais' }, ENVIOS_PROV, DESTINO, [caido, sinCobertura]);
-  assert.equal(r.requiereCoordinacion, true);
-  assert.equal(r.costo, 0);
+  const ok = { id: 'z', cotizar: async () => ({ costo: 1, plazoTexto: '' }) };
+  for (const [destino, provs] of [[DESTINO, [caido, sinCobertura]], [{ ...DESTINO, paquete: null }, [ok]], [{ ...DESTINO, cp: '50' }, [ok]]]) {
+    const r = await shipping.cotizarEnvio(PAIS, ENVIOS_PROV, destino, provs);
+    assert.equal(r.requiereCoordinacion, true);
+    assert.equal(r.costo, 0);
+  }
+});
+
+test('cotizarEnvio · con kit es gratis a sucursal y solo a sucursal', async () => {
+  const prov = { id: 'z', cotizar: async () => ({ costo: 9000, plazoTexto: '' }) };
+  const suc = await shipping.cotizarEnvio({ ...PAIS, servicio: 'sucursal', gratisSucursal: true }, ENVIOS_PROV, DESTINO, [prov]);
+  assert.deepEqual([suc.costo, suc.gratis, suc.requiereCoordinacion], [0, true, false]);
+  const dom = await shipping.cotizarEnvio({ ...PAIS, gratisSucursal: true }, ENVIOS_PROV, DESTINO, [prov]);
+  assert.deepEqual([dom.costo, dom.gratis], [9000, undefined]);
+});
+
+test('armarPaquete · suma pesos, el kit cuenta por lo que trae y nunca inventa', () => {
+  const prods = [
+    { slug: 'a', pesoGramos: 100 }, { slug: 'b', pesoGramos: 200 }, { slug: 'sin' },
+    { slug: 'kit', incluye: ['a', 'b'] }, { slug: 'kit-pesado', incluye: ['a', 'b'], pesoGramos: 350 }, { slug: 'kit-sin', incluye: ['a', 'sin'] },
+  ];
+  const caja = { largo: 16, ancho: 16, alto: 16, pesoGramos: 150, maxProductos: 4 };
+  const peso = (items, c = caja) =>
+    shipping.armarPaquete(items.map(([slug, cantidad]) => ({ slug, cantidad })), prods, { ...ENVIOS_PROV, caja: c })?.pesoGramos ?? null;
+  assert.equal(peso([['a', 2], ['b', 1]]), 550);
+  assert.equal(peso([['kit', 1], ['a', 1]]), 550);
+  assert.equal(peso([['kit-pesado', 1]]), 500);
+  assert.equal(peso([['sin', 1]]), null);
+  assert.equal(peso([['kit-sin', 1]]), null);
+  assert.equal(peso([['kit', 2], ['a', 1]]), null, 'no entra en una caja');
+  assert.equal(peso([['a', 1]], { ...caja, maxProductos: null }), null);
+  assert.equal(peso([['a', 1]], { ...caja, pesoGramos: null }), null);
+  assert.equal(peso([['a', 1]], null), null);
+});
+
+test('normalizarCp', () => {
+  assert.deepEqual(['5107', ' x5107abc ', 'X5107', '510', '51077', ''].map(shipping.normalizarCp), ['5107', '5107', '5107', null, null, null]);
 });
 
 test('listarOpciones · aclaración de la zona y retiro gratis con el texto público', () => {

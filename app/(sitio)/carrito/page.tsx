@@ -26,6 +26,7 @@ export default function CarritoPage() {
     disponible: p.disponible,
     imagen: p.imagenes[0] ?? null,
     variantes: p.variantes ?? [],
+    envioGratisSucursal: p.envioGratisSucursal === true,
   }));
   // Con Mercado Pago apagado el texto de cuotas no viaja al navegador (ni el nombre del campo).
   const { cuotasTexto, ...tienda } = getAjustesTienda();

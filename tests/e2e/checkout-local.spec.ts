@@ -17,11 +17,13 @@ const CONTENIDO = join(process.cwd(), 'content');
 type Handler = (req: Request, c: unknown) => Promise<Response>;
 let crear: Handler;
 let estado: Handler;
-let avisos: { avisosOk: { entrega: { direccionRetiro?: string } }[] };
+let cotizar: Handler;
+let avisos: { avisosOk: { entrega: { direccionRetiro?: string; zona?: string; direccion?: string } }[] };
 
 test.beforeAll(async () => {
   process.env.ORDER_WEBHOOK_URL = ORDER_URL;
   crear = (await bundle('netlify/functions/crear-pedido.ts', { snapshot: true })).default;
+  cotizar = (await bundle('netlify/functions/cotizar-envio.ts', { snapshot: true })).default;
   estado = (await bundle('netlify/functions/estado-pedido.ts', { snapshot: true })).default;
 });
 
@@ -34,6 +36,13 @@ test.beforeEach(async ({ page, baseURL }) => {
   setSnapshot({ buildId: 'e2e', ...c, mpHabilitado: false, webhookAviso: true, direccionRetiro: leerDireccionRetiro(CONTENIDO) });
   await page.route('**/.netlify/functions/crear-pedido', async (route) => {
     const res = await crear(new Request('https://nudecosmetica.com/.netlify/functions/crear-pedido', {
+      method: 'POST',
+      body: route.request().postData() ?? '',
+    }), ctx());
+    await route.fulfill({ status: res.status, contentType: 'application/json', body: await res.text() });
+  });
+  await page.route('**/.netlify/functions/cotizar-envio', async (route) => {
+    const res = await cotizar(new Request('https://nudecosmetica.com/.netlify/functions/cotizar-envio', {
       method: 'POST',
       body: route.request().postData() ?? '',
     }), ctx());
@@ -91,4 +100,88 @@ test('envío económico · 2 unidades: total 5% + 20% + $3.500 y sin dirección 
   await expect(page.getByTestId('alias')).toHaveText('NUDE.CLEAN.CARE');
   await expect(page.getByTestId('monto')).toHaveText(formatARS(35416 + 3500));
   await expect(page.getByTestId('direccion-retiro')).toHaveCount(0);
+});
+
+// Correo Argentino de mentira: agrega /token y /rates al fetch falso y completa pesos y caja.
+function conCorreo(precios: { S: number; D: number }) {
+  process.env.MICORREO_USUARIO = 'u';
+  process.env.MICORREO_CLAVE = 'c';
+  process.env.MICORREO_CLIENTE = '1';
+  const anterior = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    const u = String(url);
+    if (u.endsWith('/micorreo/v1/token')) return Response.json({ token: 't' });
+    if (u.endsWith('/micorreo/v1/rates')) {
+      return Response.json({
+        rates: (['S', 'D'] as const).map((t) => ({ deliveredType: t, price: precios[t], deliveryTimeMin: '2', deliveryTimeMax: '5' })),
+      });
+    }
+    return anterior(url, init);
+  }) as typeof fetch;
+  const c = leerContenido(CONTENIDO);
+  setSnapshot({
+    buildId: 'e2e', mpHabilitado: false, webhookAviso: true, direccionRetiro: null, tienda: c.tienda,
+    productos: c.productos.map((p) => ({ ...p, pesoGramos: p.incluye?.length ? null : 100 })),
+    envios: { ...c.envios, caja: { largo: 16, ancho: 16, alto: 16, pesoGramos: 150, maxProductos: 6 } },
+  });
+}
+
+async function agregarYElegirCorreo(page: import('@playwright/test').Page, slug: string) {
+  await page.goto(`/productos/${slug}/`);
+  await page.getByRole('button', { name: /agregá al carrito/i }).first().click();
+  await page.goto('/carrito/');
+  await page.locator('input[name="envio"][value="resto-pais"]').check();
+  await expect(page.getByRole('button', { name: /siguiente: tus datos/i })).toBeDisabled();
+  await page.getByLabel('Tu código postal').fill('1425');
+}
+
+async function completarDatos(page: import('@playwright/test').Page) {
+  await page.getByRole('button', { name: /siguiente: tus datos/i }).click();
+  await page.getByLabel('Nombre y apellido').fill('E2E Nude');
+  await page.getByLabel('Email').fill('e2e@example.com');
+  await page.getByLabel('Teléfono (WhatsApp)').fill('351 000 0000');
+  await page.getByLabel('Localidad').fill('CABA');
+  await page.getByLabel('Provincia').fill('CABA');
+  await page.getByRole('checkbox').check();
+}
+
+test.describe('envío por correo', () => {
+  test.afterEach(() => {
+    for (const k of ['MICORREO_USUARIO', 'MICORREO_CLAVE', 'MICORREO_CLIENTE']) delete process.env[k];
+  });
+
+  test('sin credenciales de Correo: el kit va gratis a sucursal y a domicilio queda a coordinar', async ({ page }) => {
+    await agregarYElegirCorreo(page, 'kit-facial-new-skin');
+    await expect(page.getByTestId('costo-sucursal')).toHaveText('Gratis');
+    await expect(page.getByTestId('costo-domicilio')).toHaveText('a coordinar');
+    await page.locator('input[name="servicio"][value="sucursal"]').check();
+    await completarDatos(page);
+    await expect(page.getByLabel('Dirección (calle y número)')).toHaveCount(0);
+    await page.getByLabel('Sucursal que te queda cómoda (opcional)').fill('Palermo');
+    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+    await page.waitForURL(/\/pedido\/\?id=NUDE-/);
+    await expect(page.getByText('Gratis', { exact: true })).toBeVisible();
+    expect(avisos.avisosOk[0].entrega.zona).toBe('Resto del país · a sucursal de correo (envío gratis)');
+    expect(avisos.avisosOk[0].entrega.direccion).toBe('Sucursal de correo: Palermo');
+  });
+
+  test('con Correo: suma el costo cotizado y, si cambia antes de confirmar, muestra el nuevo', async ({ page }) => {
+    const precios = { S: 6000, D: 9000 };
+    conCorreo(precios);
+    await agregarYElegirCorreo(page, SLUG);
+    await expect(page.getByTestId('costo-sucursal')).toHaveText(formatARS(6000));
+    await expect(page.getByTestId('costo-domicilio')).toHaveText(formatARS(9000));
+    await page.locator('input[name="servicio"][value="domicilio"]').check();
+    await expect(page.getByTestId('total-carrito')).toHaveText(formatARS(18640 + 9000));
+    await completarDatos(page);
+    await page.getByLabel('Dirección (calle y número)').fill('Calle Falsa 123');
+    precios.D = 9500;
+    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+    await expect(page.getByText('El costo del envío cambió')).toBeVisible();
+    await expect(page.getByTestId('total-carrito')).toHaveText(formatARS(18640 + 9500));
+    expect(avisos.avisosOk).toHaveLength(0);
+    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+    await page.waitForURL(/\/pedido\/\?id=NUDE-/);
+    await expect(page.getByTestId('monto')).toHaveText(formatARS(18640 + 9500));
+  });
 });

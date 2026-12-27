@@ -82,8 +82,9 @@ export default function TerminosPage() {
       <p className="text-ink/80">
         Hacemos envíos a todo el país.
         {zonasFijas.map((z) => ` ${z.nombre}: ${formatARS(z.costo)}.`).join('')} Al resto de Córdoba
-        y del país, el costo depende del tamaño del paquete y del destino: te lo pasamos por WhatsApp
-        antes de que pagues.
+        y del país van por correo: ponés tu código postal en el carrito y ves el costo a sucursal y a
+        domicilio. Si dice «a coordinar», te lo pasamos por WhatsApp. Si el pedido lleva un kit
+        facial, el envío a sucursal de correo es gratis.
         {envios.retiro.habilitado
           ? ` ${envios.retiro.direccionTexto}: la dirección exacta te la pasamos cuando confirmás el pedido.`
           : ''}

@@ -9,6 +9,7 @@
   "precio": 23450,
   "nombre": "Crema Facial Porcelain",
   "disponible": true,
+  "pesoGramos": 200,
   "avanzado": {
     "activos": [
       {

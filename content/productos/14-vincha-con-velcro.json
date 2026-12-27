@@ -2,6 +2,7 @@
   "nombre": "Vincha con velcro",
   "precio": 8200,
   "disponible": true,
+  "pesoGramos": 40,
   "imagenes": [
     "/img/productos/vincha-con-velcro/00.webp",
     "/img/productos/vincha-con-velcro/01.webp",

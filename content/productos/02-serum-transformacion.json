@@ -11,6 +11,7 @@
   "precio": 34550,
   "nombre": "Serum Transformación",
   "disponible": true,
+  "pesoGramos": 150,
   "avanzado": {
     "activos": [
       {

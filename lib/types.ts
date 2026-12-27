@@ -39,7 +39,7 @@ export interface Producto {
   fichaCorta?: boolean;
   /** Peso ya envasado, en gramos. Sin este dato no se puede cotizar el envío por correo. */
   pesoGramos?: number | null;
-  /** Un pedido que lo incluye viaja gratis a sucursal de correo (los kits; Soledad, 26-12-2026). */
+  /** Un pedido que lo incluye viaja gratis a sucursal de correo (kits faciales y Nude Bag; Soledad, 27-12-2026). */
   envioGratisSucursal?: boolean;
 }
 

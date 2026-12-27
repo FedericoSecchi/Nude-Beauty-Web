@@ -662,9 +662,9 @@ sucursal de correo; cajas de 16 × 16 × 16 cm.
 - Sin credenciales, sin algún peso, si no entra en una caja o si Correo no responde: «a coordinar».
 - La planilla y el mail muestran sucursal o domicilio sin tocar el script de Google.
 
-Pendiente: credenciales de la API (las pide Soledad), peso de cada producto y peso de la caja vacía. En la caja
-entran 5 productos (Soledad, 27-12-2026). Supuestos a confirmar con Soledad: kit + producto suelto sigue gratis; la Nude Bag no cuenta
-como kit. La API real no se probó todavía: los tests usan respuestas con la forma del manual.
+Pendiente: credenciales de la API (las pide Soledad), y si la Nude Bag entra en la caja (cuenta 8 productos: a
+domicilio queda «a coordinar»). Confirmado por Soledad (27-12-2026): pesos de los 14 productos, caja vacía 130 g, entran 5
+productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La API real no se probó todavía: los tests usan respuestas con la forma del manual.
 
 | Check | Resultado |
 |---|---|

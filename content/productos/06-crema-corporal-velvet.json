@@ -2,6 +2,7 @@
   "nombre": "Crema corporal y de manos Velvet",
   "precio": 40500,
   "disponible": true,
+  "pesoGramos": 400,
   "imagenes": [
     "/img/productos/crema-corporal-velvet/01.webp",
     "/img/productos/crema-corporal-velvet/02.webp",

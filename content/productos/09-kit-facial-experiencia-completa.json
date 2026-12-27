@@ -2,6 +2,7 @@
   "nombre": "Kit Facial Experiencia Completa",
   "precio": 128000,
   "disponible": true,
+  "pesoGramos": 1000,
   "imagenes": [
     "/img/productos/kit-facial-experiencia-completa/01.webp",
     "/img/productos/kit-facial-experiencia-completa/02.webp"

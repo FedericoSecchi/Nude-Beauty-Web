@@ -8,6 +8,7 @@
   "precio": 25200,
   "nombre": "Agua Micelar Bifásica",
   "disponible": true,
+  "pesoGramos": 500,
   "avanzado": {
     "activos": [
       {

@@ -10,6 +10,7 @@
   "precio": 22000,
   "nombre": "Contorno de ojos Gleaming Eyes",
   "disponible": true,
+  "pesoGramos": 100,
   "avanzado": {
     "activos": [
       {

@@ -2,6 +2,7 @@
   "nombre": "Nude Bag",
   "precio": 159400,
   "disponible": true,
+  "pesoGramos": 1300,
   "imagenes": [
     "/img/productos/nude-bag/03.webp",
     "/img/productos/nude-bag/01.webp",
@@ -42,6 +43,7 @@
       "vincha-con-velcro",
       "toalla-microfibra"
     ],
+    "envioGratisSucursal": true,
     "relacionados": [
       "kit-facial-experiencia-completa",
       "kit-facial-new-skin"

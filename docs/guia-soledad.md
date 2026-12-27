@@ -53,7 +53,7 @@ En unos minutos el carrito muestra el costo nuevo y lo suma al total. Debajo de 
 
 ### Envíos por correo
 
-- **Kits:** el envío a sucursal es gratis si el pedido lleva un kit. A domicilio se cobra.
+- **Kits:** el envío a sucursal es gratis si el pedido lleva un kit facial o la Nude Bag, aunque sumen otros productos. A domicilio se cobra.
 - **El resto:** la web le pregunta el precio a Correo Argentino y lo suma al total. Si falta un dato o Correo no responde, dice «a coordinar» y lo arreglás por WhatsApp, como siempre.
 - Para que pueda cotizar necesita el **Peso envasado** de cada producto (en **Productos**) y los datos de la **Caja de envío** (en **Ajustes → Costos de envío**): medidas, peso de la caja vacía y cuántos productos entran. Si el pedido no entra en una caja, queda «a coordinar».
 

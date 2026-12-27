@@ -2,6 +2,7 @@
   "nombre": "Pads Desmaquillantes",
   "precio": 15000,
   "disponible": true,
+  "pesoGramos": 12,
   "imagenes": [
     "/img/productos/pads-desmaquillantes/01.webp",
     "/img/productos/pads-desmaquillantes/02.webp",

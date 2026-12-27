@@ -2,6 +2,7 @@
   "nombre": "Toalla Microfibra",
   "precio": 8200,
   "disponible": true,
+  "pesoGramos": 30,
   "imagenes": [
     "/img/productos/toalla-microfibra/01.webp",
     "/img/productos/toalla-microfibra/02.webp",

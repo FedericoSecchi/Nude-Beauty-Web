@@ -8,6 +8,7 @@
   "precio": 23300,
   "nombre": "Serum Multi-Active",
   "disponible": true,
+  "pesoGramos": 150,
   "avanzado": {
     "activos": [
       {

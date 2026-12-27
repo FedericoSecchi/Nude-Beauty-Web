@@ -9,7 +9,7 @@ import { aplicarOrder } from './_shared/pagos';
 // { action: "order.processed", type: "order", data: { id: "ORD…" } }.
 // 1. Solo se procesan notificaciones de order; payment (Preferences/IPN viejas) u otros tipos → 200 sin
 //    tocar pedidos, se loguea el tipo.
-// 2. Firma x-signature validada con MP_WEBHOOK_SECRET (manifest con data.id de la query en minúsculas).
+// 2. Firma x-signature validada con MP_WEBHOOK_SECRET (manifest con el data.id de la query).
 // 3. GET /v1/orders/{id}: el estado sale de la API, nunca del body de la notificación.
 // 4. Escritura condicional e idempotente: la misma notificación repetida no cambia nada ni re-avisa.
 
@@ -61,7 +61,10 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
     secret: process.env.MP_WEBHOOK_SECRET,
   });
   if (!verif.ok) {
-    ctx.log(`[mp-webhook] firma rechazada: ${verif.reason}`);
+    // Solo el largo de la clave, nunca el valor: alcanza para notar que se pegó otra cosa.
+    ctx.log(
+      `[mp-webhook] firma rechazada: ${verif.reason} (MP_WEBHOOK_SECRET tiene ${process.env.MP_WEBHOOK_SECRET?.trim().length ?? 0} caracteres)`,
+    );
     return json(401, { error: verif.reason });
   }
   if (!orderId) {

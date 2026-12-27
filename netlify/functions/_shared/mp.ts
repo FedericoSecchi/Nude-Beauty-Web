@@ -1,5 +1,5 @@
 // Mercado Pago · Checkout Pro con la API de Orders (doc oficial en docs/PROGRESS.md › Orders).
-// - verifyXSignature: valida el header x-signature del webhook (manifest con data.id en minúsculas,
+// - verifyXSignature: valida el header x-signature del webhook (manifest con data.id tal cual o en minúsculas,
 //   x-request-id y ts; HMAC-SHA256 con MP_WEBHOOK_SECRET).
 // - obtenerOrder: consulta la order a la API (GET /v1/orders/{id}) antes de tocar el pedido.
 // - armarOrder / crearOrder: arma y crea la order (POST /v1/orders) con ítems ya recalculados.
@@ -40,23 +40,28 @@ function constantTimeEq(a: string, b: string): boolean {
 }
 
 export function verifyXSignature(input: MpVerifyInput): MpVerifyResult {
-  if (!input.secret) {
+  if (!input.secret?.trim()) {
     return { ok: false, reason: 'MP_WEBHOOK_SECRET no configurado' };
   }
   if (!input.signature) return { ok: false, reason: 'falta x-signature' };
   const parsed = parseSignatureHeader(input.signature);
   if (!parsed.ts || !parsed.v1) return { ok: false, reason: 'x-signature mal formado' };
 
-  // Manifest por doc oficial: id:<data.id>;request-id:<x-request-id>;ts:<ts>; — el id de una order
-  // (ORD01…) va en minúsculas; lo que no vino se saca del manifest.
-  const parts: string[] = [];
-  if (input.dataId) parts.push(`id:${input.dataId.toLowerCase()};`);
-  if (input.requestId) parts.push(`request-id:${input.requestId};`);
-  parts.push(`ts:${parsed.ts};`);
-  const manifest = parts.join('');
-
-  const hmac = createHmac('sha256', input.secret).update(manifest).digest('hex');
-  if (!constantTimeEq(hmac, parsed.v1)) {
+  // Manifest: id:<data.id>;request-id:<x-request-id>;ts:<ts>; — lo que no vino se saca. Con el id de una
+  // order (ORD01…) las fuentes de MP no coinciden: una parte de la doc lo pide en minúsculas y el SDK
+  // oficial (mercadopago 3.7.0) lo usa tal cual llega. Se aceptan las dos formas: para armar cualquiera
+  // de las dos hace falta el secreto, así que no se afloja la validación.
+  const secreto = input.secret.trim();
+  const firmaCon = (id: string): boolean => {
+    const parts: string[] = [];
+    if (id) parts.push(`id:${id};`);
+    if (input.requestId) parts.push(`request-id:${input.requestId};`);
+    parts.push(`ts:${parsed.ts};`);
+    const hmac = createHmac('sha256', secreto).update(parts.join('')).digest('hex');
+    return constantTimeEq(hmac, parsed.v1!);
+  };
+  const id = input.dataId ?? '';
+  if (!firmaCon(id) && !firmaCon(id.toLowerCase())) {
     return { ok: false, reason: 'firma inválida' };
   }
   return { ok: true };

@@ -77,17 +77,20 @@ test('verifyXSignature · falta header', () => {
   assert.equal(r.ok, false);
 });
 
-// Orders: el data.id (ORD01…) entra al manifest en minúsculas (doc oficial de notificaciones de
-// Checkout Pro vía Orders). Ejemplo con la forma documentada.
-test('verifyXSignature · order ORD… se firma con el id en minúsculas', () => {
+// Orders: el data.id (ORD01…) puede entrar al manifest en minúsculas (doc) o tal cual (SDK oficial).
+test('verifyXSignature · order ORD… vale firmada con el id en minúsculas o tal cual, solo con el secreto', () => {
   const secret = 'super-secreto';
   const ts = '1742505638683';
   const reqId = '2066ca19-c6f1-498a-be75-1923005edd06';
   const id = 'ORD01JQ4S4KY8HWQ6NA5PXB65B3D3';
   const ok = mp.verifyXSignature({ signature: firmar(secret, ts, id.toLowerCase(), reqId), requestId: reqId, dataId: id, secret });
   assert.equal(ok.ok, true);
-  const mal = mp.verifyXSignature({ signature: firmar(secret, ts, id, reqId), requestId: reqId, dataId: id, secret });
-  assert.equal(mal.ok, false);
+  const talCual = mp.verifyXSignature({ signature: firmar(secret, ts, id, reqId), requestId: reqId, dataId: id, secret });
+  assert.equal(talCual.ok, true);
+  for (const firmado of [id, id.toLowerCase()]) {
+    const mal = mp.verifyXSignature({ signature: firmar('otro', ts, firmado, reqId), requestId: reqId, dataId: id, secret });
+    assert.equal(mal.ok, false);
+  }
 });
 
 test('verifyXSignature · sin x-request-id se saca del manifest', () => {

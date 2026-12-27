@@ -77,7 +77,7 @@
     "ancho": 16,
     "alto": 16,
     "pesoGramos": null,
-    "maxProductos": null
+    "maxProductos": 5
   },
   "avanzado": {
     "cpOrigen": "5107",

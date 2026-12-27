@@ -646,6 +646,12 @@ Fede dio de baja n8n. Los avisos pasan a un script de Google pegado en la planil
 
 Script instalado y variables cargadas en Netlify el 2026-12-26: el deploy siguiente prende el checkout.
 
+## Newsletter apagado y fotos de Coti en el catálogo (2026-12-26)
+- Home: el formulario del newsletter pedía el mail y no lo guardaba. Se reemplazó (en `app/page.tsx`, sin tocar `coti/`) por un botón a Instagram dentro del mismo bloque de Coti. Para volver a prenderlo: sacar los reemplazos `NEWSLETTER_*` y conectar el envío.
+- Catálogo y fichas: 12 de las 14 fotos de Coti ya eran las fotos principales (mismas tomas, a veces con otro recorte). Cambian dos: bolso Nude pasa a abrir con la foto que eligió Coti (03) y la vincha suma la de Coti como principal (`00.webp`). Las fotos secundarias de la galería quedan.
+- verify.sh: PASS=22 FAIL=4, los mismos de antes (3 por «3 cuotas» del diseño con MP apagado, 1 por LCP 2,72 s).
+- Envío gratis (Soledad, 26/12): solo en los kits y solo a sucursal de correo. No existe el envío gratis desde $ 100.000. Se corrigió la pregunta frecuente de la home y la etiqueta pasa a «Envío gratis a sucursal», ahora en los dos kits. El carrito lo aplica desde la cotización de envíos (abajo).
+
 ## Cotización de envíos por correo (2026-12-26)
 Pedido de Soledad: que la web cotice sola. Reglas que confirmó: envío gratis solo en los kits y solo a
 sucursal de correo; cajas de 16 × 16 × 16 cm.

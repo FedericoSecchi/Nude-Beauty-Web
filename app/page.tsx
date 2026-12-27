@@ -52,6 +52,17 @@ const EN_HOME = [
   'crema-corporal-velvet',
 ];
 
+// Formulario del newsletter de Coti, tal cual está en coti/cuerpo.html y coti/script.js.
+const NEWSLETTER_FORM = `    <form class="nl" id="nl" novalidate>
+      <label for="mail">Tu mail</label>
+      <div class="f"><input id="mail" type="email" placeholder="nombre@mail.com" autocomplete="email" required><button aria-label="Suscribirme">→</button></div>
+      <p class="msg" id="nlmsg" role="status"></p>
+      <p class="fine">Podés darte de baja cuando quieras.</p>
+    </form>`;
+const NEWSLETTER_JS = `const nl=document.getElementById('nl'),msg=document.getElementById('nlmsg');
+nl.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('mail').value.trim();msg.textContent=/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v)?'¡Listo! Ya sos parte.':'Revisá tu mail: falta algo.'});
+`;
+
 const fmt = (n: number) => `$ ${n.toLocaleString('es-AR')}`;
 
 export default function HomePage() {
@@ -105,6 +116,14 @@ export default function HomePage() {
         '<li><a data-wa-ubicacion="footer" href="https://wa.me/5493517033348" target="_blank" rel="noopener">WhatsApp',
       ],
       ['<a class="wa" href="https://wa.me/5493517033348"', '<a class="wa" data-wa-ubicacion="flotante" href="https://wa.me/5493517033348"'],
+      // Newsletter apagado (decisión de Fede, 2026-12-26): el formulario pedía el mail y no lo guardaba.
+      // Queda el bloque de Coti con su foto y su título; en lugar del formulario, el link a Instagram.
+      // Para volver a prenderlo, sacar estos dos reemplazos y el de script.js, y conectar el envío.
+      ['<p>Rutinas, lanzamientos y beneficios, sin spam.</p>', '<p>Rutinas, lanzamientos y beneficios, en Instagram.</p>'],
+      [
+        NEWSLETTER_FORM,
+        '<p><a class="btn light" href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener">Seguinos en Instagram</a></p>',
+      ],
     ],
     'cuerpo.html',
   )
@@ -122,6 +141,12 @@ export default function HomePage() {
       ['img/pecas.jpg', '/img/coti/pecas.jpg'],
       ['<img src="/img/coti/', '<img loading="lazy" src="/img/coti/'],
       ['let n=0;', 'let n=window.__nude.cantidad();'],
+      [NEWSLETTER_JS, ''],
+      // Envío gratis (Soledad, 2026-12-26): solo en los kits y solo a sucursal de correo. No hay envío
+      // gratis desde $ 100.000. La etiqueta pasa a decir «a sucursal» y la llevan los dos kits.
+      ['El envío es gratis en compras superiores a $ 100.000.', 'En los kits, el envío a sucursal de correo es gratis.'],
+      ['<span class="dot"></span>Envío gratis</span>', '<span class="dot"></span>Envío gratis a sucursal</span>'],
+      ["t:['mas','hidra'],w:''}", "t:['mas','hidra'],w:'',g:1}"],
       ['n++;count.textContent=n;', 'n=window.__nude.agregar(b.dataset.add,P[b.dataset.add].n,P[b.dataset.add].p);count.textContent=n;'],
     ],
     'script.js',

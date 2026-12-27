@@ -36,7 +36,7 @@ rail.addEventListener('keydown',e=>{if(e.key=='ArrowRight')step(1);if(e.key=='Ar
 
 const S=[['agua-micelar-bifasica','Agua micelar','Limpia y desmaquilla.','dn'],['contorno-de-ojos-gleaming-eyes','Contorno de ojos','Ojeras y bolsas.','dn'],['serum-multi-active','Sérum','Multi-Active de día y de noche; Transformación solo de noche.','dn'],['crema-facial-porcelain','Crema','Humecta y repara.','dn'],[null,'Protector solar','No está en Nude: usá el que quieras, todos los días.','d']];
 document.getElementById('steps').innerHTML=S.map(([s,n,d,w],i)=>`<li class="step glass"><span class="num">0${i+1}</span>
-  ${s?`<img src="img/p/${s}.jpg" alt="">`:`<img src="img/pecas.jpg" alt="">`}
+  ${s?`<img src="img/p/${s}.jpg" alt="">`:`<img src="img/piel-espalda.jpg" alt="">`}
   <div class="info"><h3>${s?`<a href="producto.html?p=${s}">${n}</a>`:n}</h3><p class="desc">${d}</p><div class="when">${w.includes('d')?'<span class="d">Día</span>':''}${w.includes('n')?'<span class="n">Noche</span>':''}</div></div>
   <div class="row">${s?`<span class="price">${fmt(P[s].p)}</span><button class="add" data-add="${s}" aria-label="Agregar ${P[s].n}">+</button>`:'<a class="link" href="#">Ver consejo</a>'}</div></li>`).join('');
 

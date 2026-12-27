@@ -138,7 +138,7 @@ export default function HomePage() {
       ['fmt(Math.round(v.p*.8))', 'fmt(window.__nude.transf[s]||Math.round(v.p*.8))'],
       ['producto.html?p=${s}', '/productos/${s}/'],
       ['img/p/${s}.jpg', '/img/coti/p/${s}.jpg'],
-      ['img/pecas.jpg', '/img/coti/pecas.jpg'],
+      ['img/piel-espalda.jpg', '/img/coti/piel-espalda.jpg'],
       ['<img src="/img/coti/', '<img loading="lazy" src="/img/coti/'],
       ['let n=0;', 'let n=window.__nude.cantidad();'],
       [NEWSLETTER_JS, ''],

@@ -77,7 +77,7 @@ test('avisos · el script de la planilla falla y después anda → un solo aviso
 
 test('avisos · un 200 sin { ok: true } no cuenta como enviado y se reintenta', async () => {
   const casos = [
-    ['{"ok":false,"error":"secreto"}', 'aviso rechazado: secreto'],
+    ['{"ok":false,"error":"secreto"}', 'aviso rechazado: secreto (ORDER_WEBHOOK_SECRET tiene 0 caracteres)'],
     ['<html>Error de Google</html>', 'aviso rechazado: respuesta inesperada'],
     ['', 'aviso rechazado: respuesta inesperada'],
   ];
@@ -99,7 +99,7 @@ test('avisos · un 200 sin { ok: true } no cuenta como enviado y se reintenta', 
 });
 
 test('avisos · el secreto viaja en el cuerpo y no queda en el pedido guardado', async () => {
-  process.env.ORDER_WEBHOOK_SECRET = 'secreto-planilla';
+  process.env.ORDER_WEBHOOK_SECRET = ' secreto-planilla\n'; // pegado con espacios de más: se limpia
   try {
     const f = fakeFetch();
     f.orders[OID] = orderPagada();
@@ -172,6 +172,20 @@ test('avisos · arrepentimiento con webhook caído → queda guardado y se reint
   assert.equal(f.avisosOk.length, 1);
   assert.equal(f.avisosOk[0].tipo, 'arrepentimiento');
   assert.equal(f.avisosOk[0].id, codigo);
+});
+
+test('avisos · una clave pegada en ORDER_WEBHOOK_URL no termina en el error guardado', async () => {
+  const f = fakeFetch();
+  f.orders[OID] = orderPagada();
+  putBlob('pedidos', ID, pedidoFixture());
+  const prev = process.env.ORDER_WEBHOOK_URL;
+  process.env.ORDER_WEBHOOK_URL = 'clave-inventada-de-prueba';
+  try {
+    await webhook(webhookRequest(OID, SECRET), ctx());
+    assert.equal(blobs('pedidos').get(ID).ultimoErrorAviso, 'ORDER_WEBHOOK_URL no es una dirección web');
+  } finally {
+    process.env.ORDER_WEBHOOK_URL = prev;
+  }
 });
 
 test('avisos · arrepentimiento sin ORDER_WEBHOOK_URL igual se guarda y devuelve código', async () => {

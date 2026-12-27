@@ -80,18 +80,25 @@ export function payloadAviso(r: Registro): Record<string, unknown> {
  * responde { ok: true }. El resultado llega por una redirección que fetch sigue solo.
  */
 export async function postAviso(payload: Record<string, unknown>): Promise<void> {
-  const url = process.env.ORDER_WEBHOOK_URL;
+  // Se cargan a mano en Netlify: un espacio o salto de línea pegado de más no tiene que frenar los avisos.
+  const url = process.env.ORDER_WEBHOOK_URL?.trim();
+  const secreto = process.env.ORDER_WEBHOOK_SECRET?.trim();
   if (!url) throw new Error('ORDER_WEBHOOK_URL no configurado');
+  // El error de fetch incluye la URL completa: si ahí quedó pegada la clave, iría a parar a los logs.
+  if (!/^https?:\/\//.test(url)) throw new Error('ORDER_WEBHOOK_URL no es una dirección web');
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...payload, secreto: process.env.ORDER_WEBHOOK_SECRET }),
+    body: JSON.stringify({ ...payload, secreto }),
     signal: AbortSignal.timeout(TIMEOUT_POST_MS),
   });
   if (!res.ok) throw new Error(`aviso HTTP ${res.status}`);
   const r = (await res.json().catch(() => null)) as { ok?: unknown; error?: unknown } | null;
   if (r?.ok !== true) {
-    throw new Error(`aviso rechazado: ${typeof r?.error === 'string' ? r.error : 'respuesta inesperada'}`);
+    const motivo = typeof r?.error === 'string' ? r.error : 'respuesta inesperada';
+    // Solo el largo, nunca el valor: alcanza para saber si falta o si se pegó otra cosa.
+    const pista = motivo === 'secreto' ? ` (ORDER_WEBHOOK_SECRET tiene ${secreto?.length ?? 0} caracteres)` : '';
+    throw new Error(`aviso rechazado: ${motivo}${pista}`);
   }
 }
 

@@ -72,14 +72,15 @@ test('firma · inválida → 401, sin consultar a MP ni tocar el pedido', async 
   assert.equal(f.avisos.length, 0);
 });
 
-test('firma · firmada con el id en mayúsculas (manifest mal armado) → 401', async () => {
+test('firma · firmada con el id tal cual (como el SDK oficial) → 200', async () => {
   const f = escenario();
   const ts = String(Date.now());
   const { createHmac } = await import('node:crypto');
   const v1 = createHmac('sha256', SECRET).update(`id:${OID};request-id:r1;ts:${ts};`).digest('hex');
   const res = await webhook(webhookRequest(OID, SECRET, { requestId: 'r1', ts, v1 }), ctx());
-  assert.equal(res.status, 401);
-  assert.equal(f.consultas.length, 0);
+  assert.equal(res.status, 200);
+  assert.deepEqual(f.consultas, [OID]);
+  assert.equal(pedido().estado, 'pagado');
 });
 
 test('firma · data.id del body distinto del de la query (firmada) → 401 sin consultar', async () => {

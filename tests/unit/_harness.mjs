@@ -104,6 +104,9 @@ export function putBlob(store, key, value) {
   globalThis.__blobs.get(store).set(key, { data: JSON.stringify(value), etag: '"seed"' });
 }
 
+// Dirección de retiro inventada: la real vive en Netlify (RETIRO_DIRECCION) y el repo es público.
+export const DIRECCION_PRUEBA = 'Calle de Prueba 742, Mendiolaza';
+
 export const ORDER_URL = 'https://script.google.test/macros/s/prueba/exec';
 
 // fetch falso. `estado.aviso` = status HTTP del script de la planilla y `estado.respuesta` = su cuerpo; `estado.orders[id]` = respuesta de

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { join } from 'node:path';
-import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
+import { leerContenido } from '../../lib/contenido.mjs';
 import { armarPedidoWhatsapp, pesos } from '../../lib/pedido-whatsapp';
 import { listarOpciones, NOMBRE_RETIRO } from '../../lib/shipping';
 import { formatARS } from '../../lib/format';
@@ -65,7 +65,7 @@ test('retiro → el mensaje sale de la function con la dirección (preview) o si
     nombre: NOMBRE_RETIRO,
     costo: 0,
     retiro: true,
-    direccionRetiro: remoto ? leerDireccionRetiro(CONTENIDO) : null,
+    direccionRetiro: null,
   }, compradora);
 
   // wa.me no se abre de verdad: se captura la URL de la pestaña nueva.
@@ -86,7 +86,8 @@ test('retiro → el mensaje sale de la function con la dirección (preview) o si
   ]);
   await popup.waitForURL(/^https:\/\/wa\.me\//);
   const texto = new URL(popup.url()).searchParams.get('text') ?? '';
-  expect(texto).toBe(esperado.texto);
+  // La dirección real solo está en Netlify: en el preview se pide que venga y se compara el resto.
+  expect(texto.replace(/^Dirección de retiro: .+\n/m, '')).toBe(esperado.texto);
   expect(texto).toContain('Entrega: Retiro en Mendiolaza · gratis');
   if (tienda.alias) expect(texto).toContain(`Alias para transferir: ${tienda.alias}`);
   expect(texto.includes('Dirección de retiro:')).toBe(remoto);

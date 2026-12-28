@@ -30,8 +30,8 @@ export const site = {
     region: 'Córdoba',
     regionCode: 'CBA',
     country: 'AR',
-    // La dirección exacta del retiro NO va acá ni en ninguna página: está en envios.json ›
-    // retiro.direccionPrivada y solo la ven las functions (pedidos con retiro).
+    // La dirección exacta del retiro NO va acá ni en ninguna página: está en la variable
+    // RETIRO_DIRECCION de Netlify y solo la ven las functions (pedidos con retiro).
   },
 
   legal: {

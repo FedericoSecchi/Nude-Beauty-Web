@@ -430,7 +430,7 @@ Con envío económico, la entrega dice «Envío económico · Unquillo, Mendiola
 5. Si se borra la variable (o el alias y el CBU), el próximo build vuelve solo al modo WhatsApp.
 
 #### 4. Qué cambió
-- **Envíos** (`content/ajustes/envios.json`): «Envío económico · Unquillo, Mendiolaza, Villa Allende y zona Norte de Córdoba» $3.500 fijo, sin plazo, con la aclaración «Si tu dirección no está en esta zona, te avisamos el costo por WhatsApp.». «Resto de Córdoba» y «Resto del país» quedan a coordinar: «A coordinar por WhatsApp (depende del tamaño del paquete y el destino)». Retiro habilitado, gratis: «Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h». La dirección exacta va en `retiro.direccionPrivada`, que lee solo `leerDireccionRetiro` para el snapshot de las functions.
+- **Envíos** (`content/ajustes/envios.json`): «Envío económico · Unquillo, Mendiolaza, Villa Allende y zona Norte de Córdoba» $3.500 fijo, sin plazo, con la aclaración «Si tu dirección no está en esta zona, te avisamos el costo por WhatsApp.». «Resto de Córdoba» y «Resto del país» quedan a coordinar: «A coordinar por WhatsApp (depende del tamaño del paquete y el destino)». Retiro habilitado, gratis: «Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h». La dirección exacta va en la variable `RETIRO_DIRECCION`, que lee solo `leerDireccionRetiro` para el snapshot de las functions.
 - **Proveedor de envíos** (`lib/shipping.ts`): interfaz `ProveedorEnvio` + `cotizarEnvio`. `crear-pedido` ya la usa. Hoy no hay ningún proveedor cargado y el resultado es el mismo que antes. Para Correo Argentino o Andreani alcanza con implementar `cotizar()` y sumarlo a `PROVEEDORES_ENVIO`.
 - **Tienda**: alias, titular, `descuentosAcumulables: true`, cuotas «3 cuotas sin interés con Mercado Pago» (solo se muestra con MP habilitado).
 - **Textos**: «hecha a mano por Soledad» (home y pie), «¿Dudas? Soledad te responde por WhatsApp» (ficha), `founder: Soledad` en el JSON-LD de Organization (solo el nombre). Pie legal: «NUDE Cosmética Clean · CUIT 23265636934 · Mendiolaza, Córdoba», más Defensa de las y los consumidores y el botón de arrepentimiento, sin IVA. DNI: «DNI (opcional, a veces lo pide el correo)» en el checkout y también en el modo WhatsApp. Términos: el orden de los descuentos y los envíos salen del panel. Gloss: fuera la línea de keywords descartada y la URL de Tiendanube. ANMAT: no había ninguna mención y quedó el check.
@@ -450,7 +450,7 @@ Con envío económico, la entrega dice «Envío económico · Unquillo, Mendiola
 **De Fede**
 1. ⬜ Revisar el PR #3 y mergear (lo hace el planificador). En el deploy de producción tiene que salir «alias cargado, esperando ORDER_WEBHOOK_URL» y modo WhatsApp.
 2. ⬜ Cargar `ORDER_WEBHOOK_URL` y `ORDER_WEBHOOK_SECRET` en Netlify (Production) cuando n8n esté listo, redeployar y hacer la compra de prueba (§3).
-3. ⬜ Decidir si la dirección del retiro queda en el repo público o pasa a una variable de entorno (§5).
+3. ✅ 2026-12-28 · La dirección del retiro pasó a la variable `RETIRO_DIRECCION` de Netlify (Fede). El repo sigue público; el historial viejo la conserva.
 
 **De Soledad**
 1. ⬜ Plazo del envío económico (hoy no se muestra plazo).

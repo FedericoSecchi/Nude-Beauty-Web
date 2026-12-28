@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { join } from 'node:path';
-import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
+import { leerContenido } from '../../lib/contenido.mjs';
 import { calcularTotal } from '../../lib/pricing';
 import { formatARS } from '../../lib/format';
 // Mismo harness que los unit tests: bundlea las functions reales con Blobs en memoria y el snapshot
 // inyectado; fetch falso para el aviso a la planilla.
-import { bundle, ctx, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from '../unit/_harness.mjs';
+import { bundle, ctx, DIRECCION_PRUEBA, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from '../unit/_harness.mjs';
 
 // Checkout con transferencia en un build con ORDER_WEBHOOK_URL de prueba (out-webhook/, servido local):
 // la interfaz real del carrito y de /pedido/ contra crear-pedido y estado-pedido corriendo en este
@@ -33,7 +33,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   resetBlobs();
   avisos = fakeFetch();
   const c = leerContenido(CONTENIDO);
-  setSnapshot({ buildId: 'e2e', ...c, mpHabilitado: false, webhookAviso: true, direccionRetiro: leerDireccionRetiro(CONTENIDO) });
+  setSnapshot({ buildId: 'e2e', ...c, mpHabilitado: false, webhookAviso: true, direccionRetiro: DIRECCION_PRUEBA });
   await page.route('**/.netlify/functions/crear-pedido', async (route) => {
     const res = await crear(new Request('https://nudecosmetica.com/.netlify/functions/crear-pedido', {
       method: 'POST',
@@ -90,9 +90,9 @@ test('retiro · 2 unidades: /pedido/ con alias, total 5% + 20% y la dirección d
   await expect(page.getByTestId('cbu')).toHaveCount(0);
   await expect(page.getByTestId('monto')).toHaveText(formatARS(35416));
   await expect(page.getByTestId('total')).toHaveText(formatARS(35416));
-  await expect(page.getByTestId('direccion-retiro')).toHaveText(leerDireccionRetiro(CONTENIDO)!);
+  await expect(page.getByTestId('direccion-retiro')).toHaveText(DIRECCION_PRUEBA);
   expect(avisos.avisosOk).toHaveLength(1);
-  expect(avisos.avisosOk[0].entrega.direccionRetiro).toBe(leerDireccionRetiro(CONTENIDO));
+  expect(avisos.avisosOk[0].entrega.direccionRetiro).toBe(DIRECCION_PRUEBA);
 });
 
 test('envío económico · 2 unidades: total 5% + 20% + $3.500 y sin dirección del retiro', async ({ page }) => {

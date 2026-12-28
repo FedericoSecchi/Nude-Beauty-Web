@@ -69,7 +69,6 @@
   "retiro": {
     "habilitado": true,
     "direccionTexto": "Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h",
-    "direccionPrivada": "Cádiz 445, Mendiolaza, CP 5107",
     "costo": 0
   },
   "caja": {

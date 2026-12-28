@@ -2,6 +2,7 @@
   "nombre": "Óleo Corporal Autobronceante",
   "precio": 30900,
   "disponible": true,
+  "pesoGramos": 150,
   "imagenes": [
     "/img/productos/oleo-corporal-autobronceante/01.webp",
     "/img/productos/oleo-corporal-autobronceante/02.webp",

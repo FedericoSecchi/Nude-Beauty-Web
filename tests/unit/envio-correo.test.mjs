@@ -85,10 +85,10 @@ test('kit: gratis a sucursal, con costo a domicilio', async () => {
   assert.equal(correo.consultas[0].dimensions.weight, 550);
 });
 
-test('solo los dos kits faciales tienen envío gratis a sucursal', () => {
+test('solo los dos kits faciales y la Nude Bag tienen envío gratis a sucursal', () => {
   assert.deepEqual(
     contenido.productos.filter((p) => p.envioGratisSucursal).map((p) => p.slug),
-    ['kit-facial-experiencia-completa', KIT],
+    ['kit-facial-experiencia-completa', KIT, 'nude-bag'],
   );
 });
 
@@ -155,4 +155,14 @@ test('carrito abierto desde antes (sin servicio): sigue quedando a coordinar', a
   assert.equal(avisos.avisosOk[0].envio, 0);
   assert.equal(avisos.avisosOk[0].entrega.zona, 'Resto del país');
   assert.equal(correo.consultas.length, 0);
+});
+
+test('pesos y caja reales: cotiza el catálogo; la Nude Bag no entra en la caja y va gratis a sucursal', async () => {
+  setSnapshot({ ...globalThis.__snapshot, productos: contenido.productos, envios: contenido.envios });
+  for (const p of contenido.productos.filter((x) => x.slug !== 'nude-bag')) {
+    correo.consultas = [];
+    assert.equal((await cotizar(p.slug)).body.opciones[1].costo, 9000, p.slug);
+    assert.equal(correo.consultas[0].dimensions.weight, p.pesoGramos + 130, p.slug);
+  }
+  assert.deepEqual((await cotizar('nude-bag')).body.opciones.map((o) => o.costo), [0, null]);
 });

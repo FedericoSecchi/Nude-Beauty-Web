@@ -2,6 +2,7 @@
   "nombre": "Kit Facial New Skin",
   "precio": 93450,
   "disponible": true,
+  "pesoGramos": 900,
   "imagenes": [
     "/img/productos/kit-facial-new-skin/01.webp",
     "/img/productos/kit-facial-new-skin/02.webp",

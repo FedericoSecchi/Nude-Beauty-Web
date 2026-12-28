@@ -76,7 +76,7 @@
     "largo": 16,
     "ancho": 16,
     "alto": 16,
-    "pesoGramos": null,
+    "pesoGramos": 130,
     "maxProductos": 5
   },
   "avanzado": {

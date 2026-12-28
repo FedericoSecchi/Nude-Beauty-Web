@@ -84,7 +84,7 @@ export default function TerminosPage() {
         {zonasFijas.map((z) => ` ${z.nombre}: ${formatARS(z.costo)}.`).join('')} Al resto de Córdoba
         y del país van por correo: ponés tu código postal en el carrito y ves el costo a sucursal y a
         domicilio. Si dice «a coordinar», te lo pasamos por WhatsApp. Si el pedido lleva un kit
-        facial, el envío a sucursal de correo es gratis.
+        facial o la Nude Bag, el envío a sucursal de correo es gratis.
         {envios.retiro.habilitado
           ? ` ${envios.retiro.direccionTexto}: la dirección exacta te la pasamos cuando confirmás el pedido.`
           : ''}

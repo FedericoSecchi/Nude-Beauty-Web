@@ -157,12 +157,15 @@ test('carrito abierto desde antes (sin servicio): sigue quedando a coordinar', a
   assert.equal(correo.consultas.length, 0);
 });
 
-test('pesos y caja reales: cotiza el catálogo; la Nude Bag no entra en la caja y va gratis a sucursal', async () => {
+test('pesos y caja reales: cotiza todo el catálogo; la Nude Bag llena la caja y va gratis a sucursal', async () => {
   setSnapshot({ ...globalThis.__snapshot, productos: contenido.productos, envios: contenido.envios });
-  for (const p of contenido.productos.filter((x) => x.slug !== 'nude-bag')) {
+  for (const p of contenido.productos) {
     correo.consultas = [];
     assert.equal((await cotizar(p.slug)).body.opciones[1].costo, 9000, p.slug);
     assert.equal(correo.consultas[0].dimensions.weight, p.pesoGramos + 130, p.slug);
   }
-  assert.deepEqual((await cotizar('nude-bag')).body.opciones.map((o) => o.costo), [0, null]);
+  assert.deepEqual((await cotizar('nude-bag')).body.opciones.map((o) => o.costo), [0, 9000]);
+  // Con la Nude Bag la caja va llena: si se suma otro producto, a domicilio queda a coordinar.
+  const conSuelto = await cotizar('nude-bag', { items: [{ slug: 'nude-bag', cantidad: 1 }, { slug: SERUM, cantidad: 1 }] });
+  assert.deepEqual(conSuelto.body.opciones.map((o) => o.costo), [0, null]);
 });

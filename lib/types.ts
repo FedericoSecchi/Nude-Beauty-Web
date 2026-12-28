@@ -41,6 +41,8 @@ export interface Producto {
   pesoGramos?: number | null;
   /** Un pedido que lo incluye viaja gratis a sucursal de correo (kits faciales y Nude Bag; Soledad, 27-12-2026). */
   envioGratisSucursal?: boolean;
+  /** Lugares que ocupa en la caja de envío. Vacío: 1, o la cantidad de productos que trae si es un kit. */
+  lugaresEnCaja?: number | null;
 }
 
 export interface AjustesTienda {

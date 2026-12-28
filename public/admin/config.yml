@@ -113,6 +113,7 @@ collections:
               - { name: description, label: Description (Google), widget: text, required: false }
           - { name: avisoPatch, label: Aviso de prueba de parche, widget: boolean, default: true, required: false }
           - { name: envioGratisSucursal, label: Envío gratis a sucursal de correo, widget: boolean, default: false, required: false }
+          - { name: lugaresEnCaja, label: Lugares que ocupa en la caja de envío, hint: "Vacío: 1, o la cantidad de productos que trae si es un kit. La Nude Bag llena la caja: 5.", widget: number, value_type: int, min: 1, step: 1, required: false }
           - { name: fichaCorta, label: Ficha corta, widget: boolean, default: false, required: false }
           - { name: tiendanubeUrl, label: URL en Tiendanube (plan B), widget: string, required: false }
 

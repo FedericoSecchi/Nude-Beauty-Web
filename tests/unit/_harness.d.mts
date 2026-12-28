@@ -1,5 +1,6 @@
 // Tipos mínimos para usar el harness desde los e2e en TypeScript (tests/e2e/checkout-*-local.spec.ts).
 export const ORDER_URL: string;
+export const DIRECCION_PRUEBA: string;
 export const CHECKOUT_URL: string;
 export function bundle(rel: string, opts?: { snapshot?: boolean }): Promise<any>;
 export function setSnapshot(snapshot: unknown): void;

@@ -6,12 +6,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
-import { blobs, bundle, ctx, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from './_harness.mjs';
+import { leerContenido } from '../../lib/contenido.mjs';
+import { blobs, bundle, ctx, DIRECCION_PRUEBA as DIRECCION, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from './_harness.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 const contenido = leerContenido(join(root, 'content'));
-const DIRECCION = leerDireccionRetiro(join(root, 'content'));
 const SERUM = contenido.productos.find((p) => p.slug === 'serum-multi-active');
 
 function snapshot({ webhookAviso, tienda = contenido.tienda }) {

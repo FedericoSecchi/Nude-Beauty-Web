@@ -5,7 +5,7 @@
 // En deploy previews, branch deploys y local solo avisa.
 // Sin medio de pago (MP apagado y sin alias ni CBU) o sin ORDER_WEBHOOK_URL no bloquea: el build sale
 // en modo «pedido por WhatsApp» (lib/modo-venta.mjs) y el log dice por qué.
-// Además, la dirección exacta del retiro (envios.json › retiro.direccionPrivada) no puede aparecer en
+// Además, la dirección exacta del retiro (variable RETIRO_DIRECCION) no puede aparecer en
 // el sitio generado: si aparece, el build falla en cualquier contexto.
 // Uso: node scripts/puerta-publicacion.mjs [dir] [dir-contenido]   (default: out content)
 import { readdir, readFile } from 'node:fs/promises';
@@ -55,7 +55,7 @@ export function avisoModoWhatsapp(tienda, mpToken, webhook) {
 }
 
 // Archivos del sitio generado que contienen la dirección exacta del retiro (comparación sin
-// mayúsculas ni tildes, para que «Cadiz 445» también cuente).
+// mayúsculas ni tildes, para que «Calle Fálsa 123» también cuente).
 export async function buscarDireccion(dir, direccion) {
   if (!direccion) return [];
   const plano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -78,7 +78,7 @@ if (esMain) {
   if (conDireccion.length) {
     console.error('[puerta] BUILD BLOQUEADO: la dirección exacta del retiro aparece en el sitio público:');
     for (const f of conDireccion) console.error(`  ${f}`);
-    console.error('[puerta] Va solo en envios.json › retiro.direccionPrivada (la usan las functions).');
+    console.error('[puerta] Va solo en la variable RETIRO_DIRECCION de Netlify (la usan las functions).');
     process.exit(1);
   }
   const aviso = avisoModoWhatsapp(leerContenido(dirContenido).tienda, process.env.MP_ACCESS_TOKEN, process.env.ORDER_WEBHOOK_URL);

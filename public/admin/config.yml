@@ -191,7 +191,6 @@ collections:
             fields:
               - { name: habilitado, label: ¿Se puede retirar?, widget: boolean, default: false }
               - { name: direccionTexto, label: Días y horario (se ve en la web), hint: "Ejemplo: Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h. No pongas la dirección acá: esto lo ve cualquiera.", widget: string, required: false }
-              - { name: direccionPrivada, label: Dirección exacta (no se ve en la web), hint: "Solo la ve quien ya hizo un pedido con retiro: en la página del pedido, en el mensaje de WhatsApp y en el aviso del pedido.", widget: string, required: false }
               - { name: costo, label: Costo (0 si es gratis), widget: number, value_type: int, min: 0, required: false }
           - name: caja
             label: Caja de envío

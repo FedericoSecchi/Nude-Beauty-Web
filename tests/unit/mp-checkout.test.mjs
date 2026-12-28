@@ -8,8 +8,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
-import { blobs, bundle, CHECKOUT_URL, ctx, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from './_harness.mjs';
+import { leerContenido } from '../../lib/contenido.mjs';
+import { blobs, bundle, CHECKOUT_URL, ctx, DIRECCION_PRUEBA, fakeFetch, ORDER_URL, resetBlobs, setSnapshot } from './_harness.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 const contenido = leerContenido(join(root, 'content'));
@@ -168,7 +168,7 @@ function snapshotMp() {
     ...contenido,
     mpHabilitado: true,
     webhookAviso: true,
-    direccionRetiro: leerDireccionRetiro(join(root, 'content')),
+    direccionRetiro: DIRECCION_PRUEBA,
   });
 }
 

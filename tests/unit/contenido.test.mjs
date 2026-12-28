@@ -14,7 +14,7 @@ import {
 } from '../../lib/contenido.mjs';
 import { avisoModoWhatsapp, buscarDireccion } from '../../scripts/puerta-publicacion.mjs';
 import { hayMedioDePago, modoVenta, motivoModoWhatsapp } from '../../lib/modo-venta.mjs';
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -154,16 +154,18 @@ test('envíos reales: envío económico $3.500 con aclaración, resto a coordina
 });
 
 test('dirección del retiro: solo la lee leerDireccionRetiro, nunca el contenido que usa el sitio', () => {
-  const direccion = leerDireccionRetiro(join(root, 'content'));
-  assert.ok(direccion && direccion.length > 5, 'la dirección está cargada en el panel');
+  const direccion = 'Calle Falsa 123, Mendiolaza';
+  assert.equal(leerDireccionRetiro(join(root, 'content'), direccion), direccion, 'sale de RETIRO_DIRECCION');
+  assert.equal(leerDireccionRetiro(join(root, 'content'), ''), null, 'sin la variable no hay dirección');
   const todo = JSON.stringify(leerContenido(join(root, 'content')));
   assert.ok(!todo.includes(direccion.split(',')[0]), 'el contenido normalizado no trae la dirección');
-  assert.ok(!todo.includes('direccionPrivada'));
+  // El repo es público: la dirección no puede volver al JSON del panel.
+  assert.ok(!readFileSync(join(root, 'content', 'ajustes', 'envios.json'), 'utf8').includes('direccionPrivada'));
   // Retiro apagado → no hay dirección para mostrar.
   const dir = mkdtempSync(join(tmpdir(), 'nude-'));
   mkdirSync(join(dir, 'ajustes'));
-  writeFileSync(join(dir, 'ajustes', 'envios.json'), JSON.stringify({ zonas: [], retiro: { habilitado: false, direccionPrivada: 'Calle Falsa 123' } }));
-  assert.equal(leerDireccionRetiro(dir), null);
+  writeFileSync(join(dir, 'ajustes', 'envios.json'), JSON.stringify({ zonas: [], retiro: { habilitado: false } }));
+  assert.equal(leerDireccionRetiro(dir, direccion), null);
 });
 
 test('puerta: detecta la dirección del retiro en el sitio generado (sin tildes ni mayúsculas)', async () => {

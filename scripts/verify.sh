@@ -38,6 +38,9 @@ skip() {
 # out-ga/ se buildea aparte con un ID de prueba.
 unset NEXT_PUBLIC_GA_ID
 GA_PRUEBA="G-TEST0000"
+# La dirección real está solo en Netlify (repo público): los builds de acá usan una inventada y se
+# comprueba que no aparezca en el sitio.
+export RETIRO_DIRECCION="Calle de Prueba 742, Mendiolaza"
 
 if [ ! -d node_modules ]; then
   step "npm ci" npm ci
@@ -196,21 +199,20 @@ if [ -d out ]; then
   }
   step "modo por build: caso 1 out-sinstock/ whatsapp · caso 2 out/ $MODO_REAL · caso 3 out-webhook/ y out-mp/ checkout" check_modo_builds
   # Ni la dirección exacta del retiro ni partes de ella en ningún build (va solo en el snapshot de las
-  # functions). Se busca el literal y además la dirección cargada en el panel.
+  # functions). Se busca la de prueba con la que se hicieron los builds.
   check_sin_direccion() {
     local d hits=""
     for d in out out-sinstock out-mp out-webhook; do
-      hits+=$(grep -rIilE 'c[aá]diz 445' "$d" 2>/dev/null || true)
       node --input-type=module -e '
         import { buscarDireccion } from "./scripts/puerta-publicacion.mjs";
         import { leerDireccionRetiro } from "./lib/contenido.mjs";
         const h = await buscarDireccion(process.argv[1], leerDireccionRetiro("content"));
-        if (h.length) { console.log(h.join("\n")); process.exit(1); }' "$d" || hits+=" $d (dirección del panel)"
+        if (h.length) { console.log(h.join("\n")); process.exit(1); }' "$d" || hits+=" $d"
     done
     if [ -n "$hits" ]; then echo "dirección del retiro en:"; echo "$hits" | head -20; return 1; fi
-    echo "grep -ri «Cádiz 445» en out/, out-sinstock/, out-mp/, out-webhook/: 0 archivos"
+    echo "RETIRO_DIRECCION en out/, out-sinstock/, out-mp/, out-webhook/: 0 archivos"
   }
-  step "dirección exacta del retiro fuera de todos los builds (grep «Cádiz 445» = 0)" check_sin_direccion
+  step "dirección exacta del retiro fuera de todos los builds (0 archivos)" check_sin_direccion
   # Claims sin respaldo (Soledad, 27-10-2026): nada de niñas/niños ni ANMAT en lo que se publica.
   check_sin_claims() {
     local d hits=""

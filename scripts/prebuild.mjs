@@ -64,6 +64,9 @@ if (process.env.NUDE_CONTENT_DIR) {
   await mkdir(outDir, { recursive: true });
   // La dirección exacta del retiro solo viaja en el snapshot (gitignored, no se publica en out/).
   const direccionRetiro = leerDireccionRetiro(join(root, 'content'));
+  if (envios.retiro.habilitado && !direccionRetiro) {
+    console.warn('[prebuild] AVISO: retiro habilitado sin RETIRO_DIRECCION: la dirección la pasa Soledad por WhatsApp');
+  }
   const snapshot = { buildId: shortSha, productos, tienda, envios, mpHabilitado, webhookAviso, direccionRetiro };
   await writeFile(join(outDir, 'catalogo.json'), JSON.stringify(snapshot), 'utf8');
   console.log(`[prebuild] catálogo snapshot: ${productos.length} productos · modo ${modoVenta(tienda, mpHabilitado, webhookAviso)}`);

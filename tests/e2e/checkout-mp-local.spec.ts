@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
-import { leerContenido, leerDireccionRetiro } from '../../lib/contenido.mjs';
+import { leerContenido } from '../../lib/contenido.mjs';
 import { calcularTotal } from '../../lib/pricing';
 // Mismo harness que los unit tests: bundlea las functions reales (crear-pedido, mp-webhook,
 // estado-pedido) con Blobs en memoria y el snapshot inyectado; fetch falso para la API de Orders de
@@ -9,6 +9,7 @@ import {
   bundle,
   CHECKOUT_URL,
   ctx,
+  DIRECCION_PRUEBA,
   fakeFetch,
   ORDER_URL,
   orderFixture,
@@ -50,7 +51,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   resetBlobs();
   mp = fakeFetch() as FetchFalso;
   const c = leerContenido(CONTENIDO);
-  setSnapshot({ buildId: 'e2e', ...c, mpHabilitado: true, webhookAviso: true, direccionRetiro: leerDireccionRetiro(CONTENIDO) });
+  setSnapshot({ buildId: 'e2e', ...c, mpHabilitado: true, webhookAviso: true, direccionRetiro: DIRECCION_PRUEBA });
   await page.route('**/.netlify/scripts/cdp*', (route) => route.abort());
   await page.route('**/.netlify/functions/crear-pedido', async (route) => {
     const res = await crear(new Request('https://nudecosmetica.com/.netlify/functions/crear-pedido', {

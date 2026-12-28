@@ -509,7 +509,7 @@ Mercado Pago anunció que la API de Preferences «será descontinuada pronto» y
 #### 1. Qué cambió
 | Archivo | Cambio |
 |---|---|
-| `netlify/functions/_shared/mp.ts` | `armarOrder` / `crearOrder` (`POST /v1/orders`, `X-Idempotency-Key`), `obtenerOrder` (`GET /v1/orders/{id}`), `verifyXSignature` con `data.id` en minúsculas, `esUrlDeMercadoPago`. Sin `createPreference` ni `fetchPayment` |
+| `netlify/functions/_shared/mp.ts` | `armarOrder` / `crearOrder` (`POST /v1/orders`, `X-Idempotency-Key`), `obtenerOrder` (`GET /v1/orders/{id}`), `verifyXSignature` acepta `data.id` tal cual llega (SDK oficial) o en minúsculas, `esUrlDeMercadoPago`. Sin `createPreference` ni `fetchPayment` |
 | `netlify/functions/crear-pedido.ts` | crea la order con los totales del servidor y guarda `pago.mpOrderId` y `pago.mpCheckoutUrl`; responde `checkoutUrl` |
 | `netlify/functions/mp-webhook.ts` | solo procesa `type=order`; firma → GET de la order → escritura condicional e idempotente → aviso a n8n si quedó pagado/revisar |
 | `netlify/functions/_shared/pagos.ts` | `aplicarOrder`: mapeo de estados (tabla del punto 3) y control de monto/moneda |

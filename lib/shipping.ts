@@ -106,7 +106,7 @@ export interface Paquete {
  */
 export function armarPaquete(
   items: ItemEnvio[],
-  productos: Pick<Producto, 'slug' | 'pesoGramos' | 'incluye'>[],
+  productos: Pick<Producto, 'slug' | 'pesoGramos' | 'incluye' | 'lugaresEnCaja'>[],
   envios: AjustesEnvios,
 ): Paquete | null {
   const { caja } = envios;
@@ -126,7 +126,7 @@ export function armarPaquete(
     }
     if (!pesoUnidad) return null;
     peso += pesoUnidad * it.cantidad;
-    unidades += (partes.length || 1) * it.cantidad;
+    unidades += (p.lugaresEnCaja ?? (partes.length || 1)) * it.cantidad;
   }
   if (!unidades || unidades > caja.maxProductos) return null;
   return { pesoGramos: peso, largo: caja.largo, ancho: caja.ancho, alto: caja.alto };

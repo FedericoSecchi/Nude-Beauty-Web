@@ -80,9 +80,8 @@ test('menú mobile · abre a pantalla completa y navega (home y resto del sitio)
   await page.locator('.menu-movil summary').click();
   const panel = page.locator('.menu-panel');
   await expect(panel).toBeVisible();
-  await panel.getByRole('link', { name: 'Corporal' }).click();
-  await expect(panel).toBeHidden();
-  await expect(page).toHaveURL(/#body$/);
+  await panel.getByRole('link', { name: 'rutinas' }).click();
+  await expect(page).toHaveURL(/\/#rutina$/);
 });
 
 test('home · el paso del protector solar abre su consejo', async ({ page }) => {

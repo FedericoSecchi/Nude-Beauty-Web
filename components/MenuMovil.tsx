@@ -3,17 +3,11 @@
 import { useEffect, useRef } from 'react';
 import { urls } from '@/lib/urls';
 
-const grandes = [
-  { href: urls.productos, label: 'productos', n: '14' },
+const items = [
+  { href: urls.productos, label: 'productos' },
   { href: '/#rutina', label: 'rutinas' },
   { href: '/#activos', label: 'ingredientes' },
   { href: '/#faq', label: 'faqs' },
-];
-const categorias = [
-  { href: `${urls.productos}#face`, label: 'Facial' },
-  { href: `${urls.productos}#body`, label: 'Corporal' },
-  { href: `${urls.productos}#sets`, label: 'Kits y regalos' },
-  { href: `${urls.productos}#accesorios`, label: 'Accesorios' },
 ];
 
 // Menú mobile a pantalla completa, igual al de la home (coti/coti.css, .menu). Abre y cierra sin
@@ -55,19 +49,11 @@ export function MenuMovil() {
         }}
       >
         <ul className="menu-l">
-          {grandes.map((i) => (
+          {items.map((i) => (
             <li key={i.href}>
               <a href={i.href}>
                 {i.label}
-                {i.n && <sup>{i.n}</sup>}
               </a>
-            </li>
-          ))}
-        </ul>
-        <ul className="menu-s">
-          {categorias.map((i) => (
-            <li key={i.href}>
-              <a href={i.href}>{i.label}</a>
             </li>
           ))}
         </ul>

@@ -386,17 +386,14 @@ html.jumping{scroll-behavior:auto}
 /* menú mobile: mismo lenguaje que .cats-box */
 .burger .i-cerrar,.burger[aria-expanded="true"] .i-abrir{display:none}
 .burger[aria-expanded="true"] .i-cerrar{display:block}
-.menu{position:fixed;inset:0;z-index:19;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,6svh,52px);padding:128px 20px 40px;text-align:center;overflow-y:auto;overscroll-behavior:contain}
+.menu{position:fixed;inset:0;z-index:19;background:var(--bg2);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:128px 20px 40px;text-align:left;overflow-y:auto;overscroll-behavior:contain}
 .menu[hidden]{display:none}
 .menu ul{list-style:none;margin:0;padding:0}
 .menu a{text-decoration:none}
 .menu-l a{display:inline-block;padding:4px 0;font-size:clamp(40px,12.5vw,64px);font-weight:200;line-height:1.12;transition:color .2s}
 .menu-l a:hover,.menu-l a:focus-visible,.menu-l a:active{font-style:italic;color:var(--terra-ink)}
-.menu-l sup{font-size:13px;font-style:normal;color:var(--muted);vertical-align:top;margin-left:6px;letter-spacing:.1em}
 .menu-l li{animation:menuIn .6s cubic-bezier(.2,.7,.1,1) both}
 .menu-l li:nth-child(2){animation-delay:.06s}.menu-l li:nth-child(3){animation-delay:.12s}.menu-l li:nth-child(4){animation-delay:.18s}
-.menu-s{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;max-width:320px;animation:menuIn .6s .24s cubic-bezier(.2,.7,.1,1) both}
-.menu-s a{display:inline-block;padding:12px 0;font-size:10.5px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 @keyframes menuIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 html.menu-on{overflow:hidden}
 html.menu-on header{background:var(--bg2);box-shadow:none;border-color:transparent}

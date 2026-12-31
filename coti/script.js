@@ -164,3 +164,9 @@ addEventListener('pageshow',()=>poner(false));
 const D=document.getElementById('consejo');
 document.addEventListener('click',e=>{if(e.target.closest('[data-consejo]'))D.showModal();else if(e.target===D||e.target.closest('[data-cerrar]'))D.close()});
 }
+
+/* barra de avisos en loop: copias del texto, ocultas para lectores de pantalla */
+{
+const T=document.getElementById('loopT');
+for(let i=0;i<11;i++){const c=T.children[0].cloneNode(true);c.setAttribute('aria-hidden','true');T.append(c)}
+}

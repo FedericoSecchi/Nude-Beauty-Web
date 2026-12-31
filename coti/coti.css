@@ -50,7 +50,14 @@ strong,b{font-weight:400}
 .price{white-space:nowrap}
 
 /* 0 barra + 1 header */
-.bar{background:var(--peach);font-size:11px;letter-spacing:.08em;text-align:center;padding:9px 48px;position:relative}
+.bar{background:var(--peach);font-size:11px;letter-spacing:.08em;padding:9px 0;position:relative}
+/* una sola línea en loop: 12 copias del texto (script.js), la mitad entra al terminar la otra mitad */
+.loop{overflow:hidden;margin-right:48px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+.loop-t{display:flex;width:max-content;white-space:nowrap;animation:loop 80s linear infinite}
+.loop-t span::after{content:"·";margin:0 .6em}
+.loop:hover .loop-t{animation-play-state:paused}
+@keyframes loop{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.loop{-webkit-mask-image:none;mask-image:none;margin-left:20px}.loop-t{display:block;width:auto;white-space:normal;animation:none}.loop-t span::after,.loop-t span+span{display:none}}
 .bar button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;width:44px;height:36px;font-size:18px}
 header{position:fixed;top:0;left:0;right:0;z-index:20;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));backdrop-filter:blur(26px) saturate(120%);-webkit-backdrop-filter:blur(26px) saturate(120%);border-bottom:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px -20px rgba(47,40,36,.25);transition:background .4s}
 header.solid{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.48))}
@@ -409,7 +416,6 @@ button.link{background:none;border:0;border-bottom:1px solid rgba(47,40,36,.4);p
 
 /* mobile: todo alineado a la izquierda (el logo del hero queda centrado por la animación del calado) */
 @media (max-width:860px){
-  .bar{text-align:left;padding-left:max(4vw,20px)}
   .final{justify-content:flex-start;text-align:left}
   .ctas,.ritual-ft{justify-content:flex-start}
   .btn.ghost{padding-left:0}

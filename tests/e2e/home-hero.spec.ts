@@ -25,7 +25,7 @@ for (const vp of [
       hero.locator('#heroMask'),
       hero.getByRole('link', { name: /descubrí nude/i }),
       page.getByRole('link', { name: /^Carrito,/ }),
-      page.getByText(/20% off pagando con transferencia/).first(),
+      page.locator('#bar'),
     ]) {
       await expect(el).toBeInViewport({ ratio: 1 });
     }
@@ -55,6 +55,16 @@ test('home · el "+" de una tarjeta agrega al carrito', async ({ page }) => {
     expect.objectContaining({ slug: 'serum-multi-active', cantidad: 1, precio: 23300 }),
   ]);
   await expect(page.locator('#count')).toHaveText('1');
+});
+
+test('barra de avisos · una sola línea, en loop', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('#bar');
+  await expect(bar).toContainText('20% off pagando con transferencia');
+  expect((await bar.boundingBox())!.height).toBeLessThan(45);
+  const x = () => page.locator('.loop-t').evaluate((e) => e.getBoundingClientRect().x);
+  const antes = await x();
+  await expect.poll(x).toBeLessThan(antes - 10);
 });
 
 test('home · el contador del carrito no aparece con el carrito vacío', async ({ page }) => {

@@ -25,7 +25,7 @@ for (const vp of [
       hero.locator('#heroMask'),
       hero.getByRole('link', { name: /descubrí nude/i }),
       page.getByRole('link', { name: /^Carrito,/ }),
-      page.getByText(/20% off pagando con transferencia/).first(),
+      page.locator('#bar'),
     ]) {
       await expect(el).toBeInViewport({ ratio: 1 });
     }
@@ -55,4 +55,49 @@ test('home · el "+" de una tarjeta agrega al carrito', async ({ page }) => {
     expect.objectContaining({ slug: 'serum-multi-active', cantidad: 1, precio: 23300 }),
   ]);
   await expect(page.locator('#count')).toHaveText('1');
+});
+
+test('barra de avisos · una sola línea, en loop', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('#bar');
+  await expect(bar).toContainText('20% off pagando con transferencia');
+  expect((await bar.boundingBox())!.height).toBeLessThan(45);
+  const x = () => page.locator('.loop-t').evaluate((e) => e.getBoundingClientRect().x);
+  const antes = await x();
+  await expect.poll(x).toBeLessThan(antes - 10);
+});
+
+test('home · el contador del carrito no aparece con el carrito vacío', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#count')).toBeHidden();
+});
+
+test('menú mobile · abre a pantalla completa y navega (home y resto del sitio)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('#menu');
+  await expect(menu).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await menu.getByRole('link', { name: 'ingredientes' }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#activos')).toBeInViewport({ timeout: 8000 });
+
+  await page.goto('/productos/');
+  await page.locator('.menu-movil summary').click();
+  const panel = page.locator('.menu-panel');
+  await expect(panel).toBeVisible();
+  await panel.getByRole('link', { name: 'rutinas' }).click();
+  await expect(page).toHaveURL(/\/#rutina$/);
+});
+
+test('home · el paso del protector solar abre su consejo', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-consejo]').click();
+  await expect(page.locator('#consejo')).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar consejo' }).click();
+  await expect(page.locator('#consejo')).toBeHidden();
 });

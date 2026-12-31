@@ -2,6 +2,7 @@ import { urls } from '@/lib/urls';
 import { Logo } from './Logo';
 import { CartCount } from './CartCount';
 import { BarClose } from './BarClose';
+import { MenuMovil } from './MenuMovil';
 
 const nav = [
   { href: urls.productos, label: 'Productos' },
@@ -11,14 +12,23 @@ const nav = [
 ];
 
 // Header de vidrio, fijo arriba: barra de avisos + navegación · logo centrado · carrito.
-// En mobile el menú es un <details> (funciona sin JavaScript).
+// En mobile el menú es un <details> (funciona sin JavaScript), ver MenuMovil.tsx.
 export function Header() {
   return (
     <header id="hdr" className="hdr-glass fixed inset-x-0 top-0 z-[80] text-ink">
       {/* Texto exacto del diseño de Coti. Ojo: "3 cuotas" se muestra aunque Mercado Pago esté apagado
           (pendiente de revisar con Fede, ver PR). */}
-      <div className="hdr-bar relative bg-peach/55 px-12 py-[9px] text-center text-[11px] leading-4 tracking-[0.08em]">
-        20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país <BarClose />
+      <div className="hdr-bar relative bg-peach/55 py-[9px] text-[10px] leading-4 tracking-[0.08em]">
+        <div className="loop">
+          <div className="loop-t">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i} aria-hidden={i > 0 || undefined}>
+                20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país
+              </span>
+            ))}
+          </div>
+        </div>
+        <BarClose />
       </div>
       <div className="container grid h-16 grid-cols-[auto_1fr_auto] items-center min-[861px]:h-[76px] min-[861px]:grid-cols-[1fr_auto_1fr]">
         <nav aria-label="Principal" className="hidden min-[861px]:block">
@@ -33,31 +43,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <details className="group relative min-[861px]:hidden">
-          <summary
-            aria-label="Abrir menú"
-            className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full [&::-webkit-details-marker]:hidden"
-          >
-            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
-              <path d="M3 7h18M3 12h18M3 17h18" className="group-open:hidden" />
-              <path d="m5 5 14 14M19 5 5 19" className="hidden group-open:block" />
-            </svg>
-          </summary>
-          <nav
-            aria-label="Menú"
-            className="absolute left-0 top-full mt-2 w-60 rounded-2xl border border-white/60 bg-white/95 p-3 shadow-soft backdrop-blur"
-          >
-            <ul className="grid">
-              {nav.map((n) => (
-                <li key={n.href}>
-                  <a href={n.href} className="nav-link block rounded-lg px-3 py-3 hover:bg-card hover:opacity-100">
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </details>
+        <MenuMovil />
 
         <a
           href={urls.home}

@@ -50,7 +50,14 @@ strong,b{font-weight:400}
 .price{white-space:nowrap}
 
 /* 0 barra + 1 header */
-.bar{background:var(--peach);font-size:11px;letter-spacing:.08em;text-align:center;padding:9px 48px;position:relative}
+.bar{background:var(--peach);font-size:10px;letter-spacing:.08em;padding:9px 0;position:relative}
+/* una sola línea en loop: 12 copias del texto (script.js), la mitad entra al terminar la otra mitad */
+.loop{overflow:hidden;margin-right:48px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+.loop-t{display:flex;width:max-content;white-space:nowrap;-webkit-text-size-adjust:100%;text-size-adjust:100%;animation:loop 80s linear infinite}
+.loop-t span::after{content:"·";margin:0 .6em}
+.loop:hover .loop-t{animation-play-state:paused}
+@keyframes loop{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.loop{-webkit-mask-image:none;mask-image:none;margin-left:20px}.loop-t{display:block;width:auto;white-space:normal;animation:none}.loop-t span::after,.loop-t span+span{display:none}}
 .bar button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;width:44px;height:36px;font-size:18px}
 header{position:fixed;top:0;left:0;right:0;z-index:20;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));backdrop-filter:blur(26px) saturate(120%);-webkit-backdrop-filter:blur(26px) saturate(120%);border-bottom:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px -20px rgba(47,40,36,.25);transition:background .4s}
 header.solid{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.48))}
@@ -379,3 +386,47 @@ img[src$="toalla-microfibra.jpg"]{object-position:50% 78%!important}
 .jump.out svg{opacity:0;transform:scale(16);transition:transform 1s cubic-bezier(.7,0,.25,1),opacity .4s .55s ease}
 html.jumping{scroll-behavior:auto}
 .legal a{color:inherit;text-underline-offset:3px}
+
+/* contador del carrito: vacío no se muestra */
+.count:empty{display:none}
+
+/* menú mobile: mismo lenguaje que .cats-box */
+.burger .i-cerrar,.burger[aria-expanded="true"] .i-abrir{display:none}
+.burger[aria-expanded="true"] .i-cerrar{display:block}
+.menu{position:fixed;inset:0;z-index:19;background:var(--bg2);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:128px 20px 40px;text-align:left;overflow-y:auto;overscroll-behavior:contain}
+.menu[hidden]{display:none}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu a{text-decoration:none}
+.menu-l a{display:inline-block;padding:4px 0;font-size:clamp(40px,12.5vw,64px);font-weight:200;line-height:1.12;transition:color .2s}
+.menu-l a:hover,.menu-l a:focus-visible,.menu-l a:active{font-style:italic;color:var(--terra-ink)}
+.menu-l li{animation:menuIn .6s cubic-bezier(.2,.7,.1,1) both}
+.menu-l li:nth-child(2){animation-delay:.06s}.menu-l li:nth-child(3){animation-delay:.12s}.menu-l li:nth-child(4){animation-delay:.18s}
+@keyframes menuIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+html.menu-on{overflow:hidden}
+html.menu-on header{background:var(--bg2);box-shadow:none;border-color:transparent}
+html.menu-on .wa{display:none}
+
+/* consejo del paso 5 */
+button.link{background:none;border:0;border-bottom:1px solid rgba(47,40,36,.4);padding:0 0 4px}
+.consejo{border:0;border-radius:var(--r);background:var(--bg2);color:var(--ink);width:min(480px,calc(100vw - 40px));padding:44px 32px 36px}
+.consejo::backdrop{background:rgba(243,213,198,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.consejo h2{font-size:clamp(28px,7vw,36px);margin:10px 0 18px}
+.consejo p:not(.eyebrow){margin:0 0 12px}
+.consejo .ib{position:absolute;top:8px;right:8px}
+
+/* mobile: todo alineado a la izquierda (el logo del hero queda centrado por la animación del calado) */
+@media (max-width:860px){
+  .final{justify-content:flex-start;text-align:left}
+  .ctas,.ritual-ft{justify-content:flex-start}
+  .btn.ghost{padding-left:0}
+  .cats-box{justify-content:flex-start;text-align:left}
+  .cats-box ul{max-width:none}
+  .ritual-hd{text-align:left;margin-inline:0;max-width:none;padding:28px 24px}
+  .statement{text-align:left;margin-inline:0}
+  .statement p,.swatch{margin-inline:0}
+  .tile.terra{align-items:flex-start;text-align:left}
+}
+@media (max-width:600px){
+  .ritual-ft{margin-top:40px}
+  .tile a.link{font-size:10px;letter-spacing:.02em;text-transform:none}
+}

@@ -2,20 +2,30 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="nudeLogo" viewBox="0 0 367.66 128.43"><g fill="currentColor">{{LOGO}}</g></symbol></svg>
 <header id="hdr">
-  <div class="bar" id="bar">20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país <button aria-label="Cerrar aviso" onclick="this.parentElement.remove()">×</button></div>
+  <div class="bar" id="bar"><div class="loop"><div class="loop-t" id="loopT"><span>20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país</span></div></div><button aria-label="Cerrar aviso" onclick="this.parentElement.remove()">×</button></div>
   <div class="wrap hd">
     <nav aria-label="Principal"><ul>
       <li><a href="productos.html">Productos</a></li><li><a href="rutinas.html">Rutinas</a></li><li><a href="#activos">Ingredientes</a></li><li><a href="faqs.html">FAQs</a></li>
     </ul></nav>
-    <button class="ib burger" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <button class="ib burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path class="i-abrir" d="M3 7h18M3 12h18M3 17h18"/><path class="i-cerrar" d="m5 5 14 14M19 5 5 19"/></svg></button>
     <a class="logo" href="#" aria-label="Nude, inicio"><svg><use href="#nudeLogo"/></svg></a>
     <div class="icons">
       <button class="ib" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
       <button class="ib" aria-label="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg></button>
-      <button class="ib" aria-label="Carrito, 0 productos" id="cartBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="count">0</span></button>
+      <button class="ib" aria-label="Carrito, 0 productos" id="cartBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="count"></span></button>
     </div>
   </div>
 </header>
+
+<!-- MENÚ MOBILE (mismo estilo que la sección de categorías) -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
+  <ul class="menu-l">
+    <li><a href="productos.html">productos</a></li>
+    <li><a href="rutinas.html">rutinas</a></li>
+    <li><a href="#activos">ingredientes</a></li>
+    <li><a href="faqs.html">faqs</a></li>
+  </ul>
+</div>
 
 <main>
 <!-- 2 HERO -->
@@ -75,8 +85,8 @@
       <li><a href="productos.html#accesorios" data-c="3">accesorios<sup>03</sup></a></li>
     </ul>
     <figure class="float l" data-g="0" style="left:0;top:6%"><img src="img/crema.jpg" alt=""><span>Crema Porcelain</span></figure>
-    <figure class="float m" data-g="0" style="right:0;top:12%"><img src="img/ojo.jpg" alt=""><span>Contorno de ojos</span></figure>
-    <figure class="float s" data-g="0" style="right:9%;bottom:6%"><img src="img/pecas.jpg" alt=""><span>Sérums</span></figure>
+    <figure class="float m" data-g="0" style="right:0;top:12%"><img src="img/contorno-ojos.jpg" alt=""><span>Contorno de ojos</span></figure>
+    <figure class="float s" data-g="0" style="right:9%;bottom:6%"><img src="img/serum-gota.jpg" alt=""><span>Sérums</span></figure>
     <figure class="float m" data-g="1" style="left:3%;bottom:8%"><img src="img/espalda.jpg" alt=""><span>Óleo autobronceante</span></figure>
     <figure class="float l" data-g="1" style="right:0;top:8%"><img src="img/scrub.jpg" alt=""><span>Crema corporal y de manos Velvet</span></figure>
     <figure class="float l" data-g="2" style="left:0;top:10%"><img src="img/p/kit-facial-new-skin.jpg" alt=""><span>Kit New Skin</span></figure>
@@ -92,7 +102,7 @@
 <section class="ritual scr" id="rutina" aria-labelledby="h-rut">
   <div class="px calm" data-px><img src="img/playa.jpg" alt=""></div>
   <div class="wrap">
-    <div class="ritual-hd glass"><p class="eyebrow">Tu ritual natural de cada día</p><h2 id="h-rut">tu rutina <em>en orden</em></h2><p>Cinco pasos, de la limpieza al protector. Sumá solo lo que te falta.</p></div>
+    <div class="ritual-hd glass"><p class="eyebrow">Paso a paso</p><h2 id="h-rut">tu rutina <em>en orden</em></h2><p>Cinco pasos, de la limpieza al protector. Sumá solo lo que te falta.</p></div>
     <ol class="steps" id="steps"></ol>
     <div class="ritual-ft"><a class="btn glass" href="#kit" style="border-radius:999px">Llevá la rutina completa</a><a class="btn glass" href="rutinas.html" style="border-radius:999px">Ver más rutinas</a></div>
   </div>
@@ -126,7 +136,7 @@
   <div class="wrap">
     <div class="statement">
       <p class="eyebrow">Activos con nombre</p>
-      <h2 id="h-act">del rostro al cuerpo, fórmulas simples con ingredientes <em>que tu piel entiende.</em></h2>
+      <h2 id="h-act">fórmulas simples, con ingredientes <em>que tu piel entiende.</em></h2>
       <p class="lead">Libres de sustancias potencialmente tóxicas, con bases naturales y activos biotecnológicos.</p>
       <div class="swatch"><img src="img/crema.jpg" alt="Textura de crema sobre la piel" loading="lazy"></div>
     </div>
@@ -162,8 +172,8 @@
     <div class="mosaic">
       <a class="big" href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/micelar.jpg" alt="Botella de Agua Micelar Nude en la orilla" loading="lazy" style="object-position:44% 66%"></a>
       <div class="tile peach"><p class="eyebrow">Tu ritual de cada día</p><h2 id="h-ig">daily care <em>routine</em></h2></div>
-      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/pecas.jpg" alt="Piel con pecas al sol" loading="lazy"></a>
-      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/ojo.jpg" alt="Detalle del contorno de ojos" loading="lazy"></a>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/crema-textura.jpg" alt="Textura de crema y gotas de sérum sobre fondo durazno" loading="lazy" style="object-position:46% 50%"></a>
+      <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/manos-mar.jpg" alt="Manos con crema frente al mar" loading="lazy" style="object-position:52% 50%"></a>
       <div class="tile terra"><p class="t">menos pasos,<br><em>más piel.</em></p></div>
       <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/scrub.jpg" alt="Exfoliación suave en los labios" loading="lazy"></a>
       <a href="https://instagram.com/nude.cosmeticaclean" target="_blank" rel="noopener"><img src="img/crema.jpg" alt="Crema aplicada en la mejilla" loading="lazy"></a>
@@ -215,4 +225,12 @@
 </footer>
 
 <a class="wa" href="https://wa.me/5493517033348" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5.1.1 1.7 2.6 4.1 3.7 1.5.6 2.1.7 2.9.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3z"/></svg></a>
+<!-- CONSEJO DEL PASO 5 -->
+<dialog class="consejo" id="consejo" aria-labelledby="h-consejo">
+  <button class="ib" type="button" data-cerrar aria-label="Cerrar consejo"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <p class="eyebrow">Paso 05 · Protector solar</p>
+  <h2 id="h-consejo">el último paso, <em>todos los días</em></h2>
+  <p>Aplicalo a la mañana, después de la crema, aunque esté nublado. Elegí uno de FPS 30 o más y no te olvides del cuello y el escote.</p>
+  <p>Si estás al sol, reponelo cada 2 horas. Y si a la noche usaste el Serum Transformación, al día siguiente no te lo saltees.</p>
+</dialog>
 <div class="toast" id="toast" role="status"><span class="dot"></span><span id="toastTxt">Agregado al carrito</span></div>

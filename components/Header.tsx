@@ -18,7 +18,7 @@ export function Header() {
     <header id="hdr" className="hdr-glass fixed inset-x-0 top-0 z-[80] text-ink">
       {/* Texto exacto del diseño de Coti. Ojo: "3 cuotas" se muestra aunque Mercado Pago esté apagado
           (pendiente de revisar con Fede, ver PR). */}
-      <div className="hdr-bar relative bg-peach/55 py-[9px] text-[10px] leading-4 tracking-[0.08em]">
+      <div className="hdr-bar relative bg-peach/55 py-[9px] text-[10px] min-[861px]:text-[12px] leading-4 tracking-[0.08em]">
         <div className="loop">
           <div className="loop-t">
             {Array.from({ length: 12 }, (_, i) => (

@@ -406,3 +406,21 @@ button.link{background:none;border:0;border-bottom:1px solid rgba(47,40,36,.4);p
 .consejo h2{font-size:clamp(28px,7vw,36px);margin:10px 0 18px}
 .consejo p:not(.eyebrow){margin:0 0 12px}
 .consejo .ib{position:absolute;top:8px;right:8px}
+
+/* mobile: todo alineado a la izquierda (el logo del hero queda centrado por la animación del calado) */
+@media (max-width:860px){
+  .bar{text-align:left;padding-left:max(4vw,20px)}
+  .final{justify-content:flex-start;text-align:left}
+  .ctas,.ritual-ft{justify-content:flex-start}
+  .btn.ghost{padding-left:0}
+  .cats-box{justify-content:flex-start;text-align:left}
+  .cats-box ul{max-width:none}
+  .ritual-hd{text-align:left;margin-inline:0;max-width:none;padding:28px 24px}
+  .statement{text-align:left;margin-inline:0}
+  .statement p,.swatch{margin-inline:0}
+  .tile.terra{align-items:flex-start;text-align:left}
+}
+@media (max-width:600px){
+  .ritual-ft{margin-top:40px}
+  .tile a.link{font-size:10px;letter-spacing:.02em;text-transform:none}
+}

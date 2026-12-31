@@ -467,7 +467,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
       <section>
         <ul className="divide-y divide-border border-y border-border">
           {itemsNormalizados.map((it) => (
-            <li key={claveItem(it)} className="py-4 flex items-center gap-4">
+            <li key={claveItem(it)} className="py-4 flex flex-wrap items-start gap-x-4 gap-y-3 sm:flex-nowrap sm:items-center">
               <div className="relative w-16 h-20 bg-soft rounded overflow-hidden flex-shrink-0">
                 {it.imagen ? (
                   <Image
@@ -479,7 +479,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
                   />
                 ) : null}
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1 basis-[calc(100%-80px)] sm:basis-0">
                 <Link href={urls.producto(it.slug)} className="link-ghost">
                   {it.nombre}
                 </Link>
@@ -492,7 +492,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="ml-20 flex items-center gap-2 sm:ml-0">
                 <label htmlFor={`q-${claveItem(it)}`} className="sr-only">Cantidad</label>
                 <input
                   id={`q-${claveItem(it)}`}
@@ -514,7 +514,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
                   quitar
                 </button>
               </div>
-              <p className="w-28 text-right font-medium">
+              <p className="ml-auto self-center text-right font-medium sm:ml-0 sm:w-28">
                 {formatARS(it.precio * it.cantidad)}
               </p>
             </li>
@@ -722,7 +722,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
           >
             Enviar pedido por WhatsApp
           </a>
-          <p className="text-sm text-muted-ink text-center">
+          <p className="text-sm text-muted-ink sm:text-center">
             Soledad te responde por WhatsApp con los datos para pagar y el envío.
           </p>
         </section>

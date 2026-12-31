@@ -18,7 +18,7 @@ export function Header() {
     <header id="hdr" className="hdr-glass fixed inset-x-0 top-0 z-[80] text-ink">
       {/* Texto exacto del diseño de Coti. Ojo: "3 cuotas" se muestra aunque Mercado Pago esté apagado
           (pendiente de revisar con Fede, ver PR). */}
-      <div className="hdr-bar relative bg-peach/55 px-12 py-[9px] text-center text-[11px] leading-4 tracking-[0.08em]">
+      <div className="hdr-bar relative bg-peach/55 py-[9px] pl-5 pr-12 text-left min-[861px]:px-12 min-[861px]:text-center text-[11px] leading-4 tracking-[0.08em]">
         20% off pagando con transferencia · 3 cuotas sin interés · Envíos a todo el país <BarClose />
       </div>
       <div className="container grid h-16 grid-cols-[auto_1fr_auto] items-center min-[861px]:h-[76px] min-[861px]:grid-cols-[1fr_auto_1fr]">

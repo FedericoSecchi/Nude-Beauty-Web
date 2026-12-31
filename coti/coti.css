@@ -51,6 +51,7 @@ strong,b{font-weight:400}
 
 /* 0 barra + 1 header */
 .bar{background:var(--peach);font-size:10px;letter-spacing:.08em;padding:9px 0;position:relative}
+@media (min-width:861px){.bar{font-size:12px}}
 /* una sola línea en loop: 12 copias del texto (script.js), la mitad entra al terminar la otra mitad */
 .loop{overflow:hidden;margin-right:48px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
 .loop-t{display:flex;width:max-content;white-space:nowrap;-webkit-text-size-adjust:100%;text-size-adjust:100%;animation:loop 80s linear infinite}

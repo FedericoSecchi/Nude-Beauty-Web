@@ -162,3 +162,15 @@ html:has(.home) .hdr-bar {
     letter-spacing: 0.2em;
   }
 }
+
+/* Menú mobile (components/MenuMovil.tsx): mismo diseño que .menu de coti/coti.css. */
+.menu-panel{position:absolute;left:0;right:0;top:100%;height:calc(100svh - 100%);background:#F5F1EC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,6svh,52px);padding:20px 20px 40px;text-align:center;overflow-y:auto;overscroll-behavior:contain}
+.menu-panel ul{list-style:none;margin:0;padding:0}
+.menu-panel a,.menu-panel a:hover{text-decoration:none}
+.menu-panel .menu-l a{display:inline-block;padding:4px 0;font-size:clamp(40px,12.5vw,64px);font-weight:200;line-height:1.12;color:#2F2824}
+.menu-panel .menu-l a:hover,.menu-panel .menu-l a:focus-visible,.menu-panel .menu-l a:active{font-style:italic;color:#9E5A47}
+.menu-panel sup{font-size:13px;font-style:normal;color:#6E625A;vertical-align:top;top:0;line-height:inherit;margin-left:6px;letter-spacing:.1em}
+.menu-panel .menu-s{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;max-width:320px}
+.menu-panel .menu-s a{display:inline-block;padding:12px 0;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#6E625A}
+html:has(.menu-movil[open]){overflow:hidden}
+.hdr-glass:has(.menu-movil[open]){background:#F5F1EC;border-color:transparent;box-shadow:none}

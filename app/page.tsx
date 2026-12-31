@@ -100,7 +100,7 @@ export default function HomePage() {
         '<button class="ib" aria-label="Carrito, 0 productos" id="cartBtn">',
         '<a class="ib" href="/carrito/" aria-label="Carrito, 0 productos" id="cartBtn" style="text-decoration:none">',
       ],
-      ['<span class="count" id="count">0</span></button>', '<span class="count" id="count">0</span></a>'],
+      ['<span class="count" id="count"></span></button>', '<span class="count" id="count"></span></a>'],
       ['<span class="price">$ 93.450</span>', `<span class="price">${fmt(precios[kit] ?? 0)}</span>`],
       ['<p>$ 74.760 con transferencia</p>', `<p>${fmt(transf[kit] ?? 0)} con transferencia</p>`],
       [
@@ -154,7 +154,7 @@ export default function HomePage() {
 
   const datos = `window.__nude=${JSON.stringify({ precios, transf })};`;
   const contador =
-    "{const n=window.__nude.cantidad();document.getElementById('count').textContent=n;document.getElementById('cartBtn').setAttribute('aria-label','Carrito, '+n+' productos')}";
+    "{const ver=()=>{const n=window.__nude.cantidad();document.getElementById('count').textContent=n||'';document.getElementById('cartBtn').setAttribute('aria-label','Carrito, '+n+' productos')};ver();addEventListener('pageshow',ver)}";
 
   return (
     <>

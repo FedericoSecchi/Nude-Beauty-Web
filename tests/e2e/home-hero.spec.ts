@@ -56,3 +56,39 @@ test('home · el "+" de una tarjeta agrega al carrito', async ({ page }) => {
   ]);
   await expect(page.locator('#count')).toHaveText('1');
 });
+
+test('home · el contador del carrito no aparece con el carrito vacío', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#count')).toBeHidden();
+});
+
+test('menú mobile · abre a pantalla completa y navega (home y resto del sitio)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('#menu');
+  await expect(menu).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await menu.getByRole('link', { name: 'ingredientes' }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#activos')).toBeInViewport({ timeout: 8000 });
+
+  await page.goto('/productos/');
+  await page.locator('.menu-movil summary').click();
+  const panel = page.locator('.menu-panel');
+  await expect(panel).toBeVisible();
+  await panel.getByRole('link', { name: 'Corporal' }).click();
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/#body$/);
+});
+
+test('home · el paso del protector solar abre su consejo', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-consejo]').click();
+  await expect(page.locator('#consejo')).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar consejo' }).click();
+  await expect(page.locator('#consejo')).toBeHidden();
+});

@@ -2,6 +2,7 @@ import { urls } from '@/lib/urls';
 import { Logo } from './Logo';
 import { CartCount } from './CartCount';
 import { BarClose } from './BarClose';
+import { MenuMovil } from './MenuMovil';
 
 const nav = [
   { href: urls.productos, label: 'Productos' },
@@ -11,7 +12,7 @@ const nav = [
 ];
 
 // Header de vidrio, fijo arriba: barra de avisos + navegación · logo centrado · carrito.
-// En mobile el menú es un <details> (funciona sin JavaScript).
+// En mobile el menú es un <details> (funciona sin JavaScript), ver MenuMovil.tsx.
 export function Header() {
   return (
     <header id="hdr" className="hdr-glass fixed inset-x-0 top-0 z-[80] text-ink">
@@ -33,31 +34,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <details className="group relative min-[861px]:hidden">
-          <summary
-            aria-label="Abrir menú"
-            className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full [&::-webkit-details-marker]:hidden"
-          >
-            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
-              <path d="M3 7h18M3 12h18M3 17h18" className="group-open:hidden" />
-              <path d="m5 5 14 14M19 5 5 19" className="hidden group-open:block" />
-            </svg>
-          </summary>
-          <nav
-            aria-label="Menú"
-            className="absolute left-0 top-full mt-2 w-60 rounded-2xl border border-white/60 bg-white/95 p-3 shadow-soft backdrop-blur"
-          >
-            <ul className="grid">
-              {nav.map((n) => (
-                <li key={n.href}>
-                  <a href={n.href} className="nav-link block rounded-lg px-3 py-3 hover:bg-card hover:opacity-100">
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </details>
+        <MenuMovil />
 
         <a
           href={urls.home}

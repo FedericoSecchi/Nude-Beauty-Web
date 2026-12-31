@@ -38,9 +38,9 @@ const S=[['agua-micelar-bifasica','Agua micelar','Limpia y desmaquilla.','dn'],[
 document.getElementById('steps').innerHTML=S.map(([s,n,d,w],i)=>`<li class="step glass"><span class="num">0${i+1}</span>
   ${s?`<img src="img/p/${s}.jpg" alt="">`:`<img src="img/piel-espalda.jpg" alt="">`}
   <div class="info"><h3>${s?`<a href="producto.html?p=${s}">${n}</a>`:n}</h3><p class="desc">${d}</p><div class="when">${w.includes('d')?'<span class="d">Día</span>':''}${w.includes('n')?'<span class="n">Noche</span>':''}</div></div>
-  <div class="row">${s?`<span class="price">${fmt(P[s].p)}</span><button class="add" data-add="${s}" aria-label="Agregar ${P[s].n}">+</button>`:'<a class="link" href="#">Ver consejo</a>'}</div></li>`).join('');
+  <div class="row">${s?`<span class="price">${fmt(P[s].p)}</span><button class="add" data-add="${s}" aria-label="Agregar ${P[s].n}">+</button>`:'<button class="link" type="button" data-consejo>Ver consejo</button>'}</div></li>`).join('');
 
-const A=[['Niacinamida 5%','Empareja el tono, ayuda a reducir manchas y minimiza los poros.','Serum Multi-Active'],['Bakuchiol','Repara la piel de noche. Antioxidante y antiage, apto para pieles sensibles.','Serum Transformación'],['Ácido hialurónico','De alto y bajo peso molecular: un boost de hidratación con efecto relleno.','Multi-Active · Transformación · Gleaming Eyes'],['Péptidos','Matrixil-Syn Coll y Regu-Age PF: firmeza, líneas de expresión, bolsas y ojeras.','Multi-Active · Transformación · Gleaming Eyes'],['Retinoides liposomados','Mejoran la pigmentación, unifican el tono y reducen arrugas.','Serum Transformación'],['Centella asiática','Regeneradora y cicatrizante: calma la piel y estimula el colágeno.','Multi-Active · Porcelain · Velvet']];
+const A=[['Niacinamida 5%','Empareja el tono, ayuda a reducir manchas, minimiza los poros y ayuda a combatir el acné.','Serum Multi-Active'],['Bakuchiol','Repara la piel de noche. Antioxidante y antiage, apto para pieles sensibles.','Serum Transformación'],['Ácido hialurónico','De alto y bajo peso molecular: un boost de hidratación con efecto relleno.','Multi-Active · Transformación · Gleaming Eyes'],['Péptidos','Matrixil-Syn Coll y Regu-Age PF: firmeza, líneas de expresión, bolsas y ojeras.','Multi-Active · Transformación · Gleaming Eyes'],['Retinoides liposomados','Mejoran la pigmentación, unifican el tono y reducen arrugas.','Serum Transformación'],['Centella asiática','Regeneradora y cicatrizante: calma la piel y estimula el colágeno.','Multi-Active · Porcelain · Velvet']];
 document.getElementById('acts').innerHTML=A.map(([h,p,s])=>`<li><h3>${h}</h3><p>${p}</p><small><span class="dot"></span>${s}</small></li>`).join('');
 
 const F=[['¿En qué orden uso los productos?','Agua micelar, contorno de ojos, sérum y crema facial. De día, terminá siempre con protector solar.'],['¿Sirven para piel sensible?','Sí. El Serum Multi-Active usa vitamina C estable, que no irrita, y el Serum Transformación está indicado para pieles sensibles y con acné.'],['¿Hacen envíos a todo el país?','Sí, enviamos a cualquier punto de Argentina. El envío es gratis en compras superiores a $ 100.000.'],['¿Qué medios de pago aceptan?','20% off pagando con transferencia o 3 cuotas sin interés con cualquier tarjeta. Además, 5% off comprando 2 o más productos.'],['¿Puedo cambiar o devolver un producto?','Sí, dentro de los 10 días corridos, sin uso, en su envase original y con el sello intacto.']];
@@ -146,4 +146,21 @@ if(!RMs&&fine){
  addEventListener('scroll',()=>{if(!lock&&!run){cur=tgt=scrollY}},{passive:true});
  addEventListener('resize',()=>{cur=tgt=scrollY});
 }
+}
+
+/* menú mobile */
+{
+const M=document.getElementById('menu'),B=document.getElementById('burger'),root=document.documentElement,fondo=document.querySelectorAll('main,footer,.wa');
+const poner=on=>{M.hidden=!on;B.setAttribute('aria-expanded',on);B.setAttribute('aria-label',on?'Cerrar menú':'Abrir menú');root.classList.toggle('menu-on',on);fondo.forEach(e=>{e.inert=on})};
+B.addEventListener('click',()=>poner(M.hidden));
+M.addEventListener('click',e=>{if(e.target.closest('a'))poner(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){poner(false);B.focus()}});
+matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)poner(false)});
+addEventListener('pageshow',()=>poner(false));
+}
+
+/* consejo del protector solar */
+{
+const D=document.getElementById('consejo');
+document.addEventListener('click',e=>{if(e.target.closest('[data-consejo]'))D.showModal();else if(e.target===D||e.target.closest('[data-cerrar]'))D.close()});
 }

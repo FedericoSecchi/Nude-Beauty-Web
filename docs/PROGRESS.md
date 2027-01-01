@@ -696,3 +696,4 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Pedido de Fede: entrar a Productos no mostraba la cortina rosa con el logo que sí muestran Rutinas, Ingredientes y FAQs. Ahora usa la misma (mismos estilos y tiempos de Coti), también al entrar por categoría (`lib/cortina-productos.ts`).
 - Solo al navegar dentro del sitio: quien entra directo desde Google o un link compartido ve el catálogo sin espera.
 - Prueba: `tests/e2e/cortina-productos.spec.ts`, sumada a `verify.sh`.
+- `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home). Comparado contra `main` en la misma máquina: fallan las mismas pruebas y el LCP es igual (2,68 s).

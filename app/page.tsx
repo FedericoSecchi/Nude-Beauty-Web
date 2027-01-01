@@ -26,7 +26,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Nude - Cosmética Clean',
   description: site.description,
-  openGraph: { title: 'Nude - Cosmética Clean', description: site.description },
+  openGraph: { title: 'Nude - Cosmética Clean', description: site.description, images: [site.ogImage] },
 };
 
 const leer = (f: string) => readFileSync(join(process.cwd(), 'coti', f), 'utf8');
@@ -119,6 +119,7 @@ export default function HomePage() {
       // Newsletter apagado (decisión de Fede, 2026-12-26): el formulario pedía el mail y no lo guardaba.
       // Queda el bloque de Coti con su foto y su título; en lugar del formulario, el link a Instagram.
       // Para volver a prenderlo, sacar estos dos reemplazos y el de script.js, y conectar el envío.
+      ['© 2026 NUDE', `© ${new Date().getFullYear()} NUDE`],
       ['<p>Rutinas, lanzamientos y beneficios, sin spam.</p>', '<p>Rutinas, lanzamientos y beneficios, en Instagram.</p>'],
       [
         NEWSLETTER_FORM,
@@ -147,6 +148,9 @@ export default function HomePage() {
       ['El envío es gratis en compras superiores a $ 100.000.', 'Si tu pedido lleva un kit facial o la Nude Bag, el envío a sucursal de correo es gratis.'],
       ['<span class="dot"></span>Envío gratis</span>', '<span class="dot"></span>Envío gratis a sucursal</span>'],
       ["t:['mas','hidra'],w:''}", "t:['mas','hidra'],w:'',g:1}"],
+      // 5% por cantidad: solo por unidades del mismo producto (Soledad, 2026-12-30).
+      ['5% off comprando 2 o más</p>', '5% off llevando 2 o más iguales</p>'],
+      ['5% off comprando 2 o más productos.', '5% off llevando 2 o más unidades del mismo producto.'],
       ['n++;count.textContent=n;', 'n=window.__nude.agregar(b.dataset.add,P[b.dataset.add].n,P[b.dataset.add].p);count.textContent=n;'],
     ],
     'script.js',

@@ -676,3 +676,8 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Soledad (30-12-2026): el 5% es por llevar 2 o más unidades **del mismo producto**; antes contaba el total de unidades del carrito. `lib/pricing.ts` lo calcula solo sobre los productos que llegan al mínimo; carrito, mensaje de WhatsApp, function de pedidos y Mercado Pago usan ese mismo cálculo. Dos tonos del mismo producto cuentan como iguales.
 - Menú mobile (home y resto del sitio): facial, corporal, kits y regalos, accesorios, con link a su grupo en `/productos/`. Debajo, en chico, los links que ya estaban.
 - `verify.sh`: 3 FAIL, los mismos que se aceptaron con el diseño de Coti (la barra dice «3 cuotas» con Mercado Pago apagado en el build de prueba).
+
+## Recorrida de la web en vivo y arreglos (2027-01-01)
+- Recorrida de nudecosmetica.com en celular y compu: 20 páginas del sitemap, menú, tonos, descuentos, envíos, pedido y pantalla de Mercado Pago (sin pagar).
+- Arreglado: borrar la cantidad sacaba el producto del carrito (`components/CantidadInput.tsx`); la ficha del gloss se ensanchaba en el celular; la home prometía 5% por 2 productos cualquiera; faltaba la foto al compartir el link; página 404 en inglés; año del pie fijo.
+- `verify.sh`: 4 FAIL conocidos: 3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home (2,61 s, antes 2,71 s).

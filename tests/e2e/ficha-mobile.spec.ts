@@ -75,3 +75,33 @@ test('ficha mobile · sin stock: mensaje y WhatsApp sin scroll en las 14 fichas'
     await expect(page.getByTestId('precio')).toBeInViewport({ ratio: 1 });
   }
 });
+
+test('ficha mobile · gloss: los tonos no ensanchan la página', async ({ page }) => {
+  await abrir(page, '/productos/creamy-gloss-blush-2-en-1/');
+  const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(ancho).toBeLessThanOrEqual(VIEWPORT.width);
+});
+
+test('cantidad: borrar el número para escribir otro no cambia ni saca el producto', async ({ page }) => {
+  await abrir(page, '/productos/serum-multi-active/');
+  const ficha = page.locator('#cantidad');
+  await ficha.click();
+  await ficha.press('End');
+  await ficha.press('Backspace');
+  await expect(ficha).toHaveValue('');
+  await ficha.press('2');
+  await expect(ficha).toHaveValue('2');
+  await page.getByRole('button', { name: /agregá al carrito/i }).first().click();
+  await page.goto('/carrito/');
+  const carrito = page.getByLabel('Cantidad');
+  await expect(carrito).toHaveValue('2');
+  await carrito.click();
+  await carrito.press('End');
+  await carrito.press('Backspace');
+  await expect(carrito).toHaveValue('');
+  await carrito.press('3');
+  await expect(carrito).toHaveValue('3');
+  await carrito.fill('');
+  await carrito.blur();
+  await expect(carrito).toHaveValue('3');
+});

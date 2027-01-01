@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { urls } from '@/lib/urls';
 import { formatARS } from '@/lib/format';
+import { CantidadInput } from '@/components/CantidadInput';
 import {
   calcularDescuentos,
   calcularLineas,
@@ -494,16 +495,10 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
               </div>
               <div className="ml-20 flex items-center gap-2 sm:ml-0">
                 <label htmlFor={`q-${claveItem(it)}`} className="sr-only">Cantidad</label>
-                <input
+                <CantidadInput
                   id={`q-${claveItem(it)}`}
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={it.cantidad}
-                  onChange={(e) =>
-                    cambiarCantidad(claveItem(it), Math.min(20, Math.max(0, Math.floor(Number(e.target.value)) || 0)))
-                  }
-                  className="w-16 rounded border border-border bg-card px-3 py-2 text-center"
+                  valor={it.cantidad}
+                  onCambio={(cantidad) => cambiarCantidad(claveItem(it), cantidad)}
                 />
                 <button
                   type="button"

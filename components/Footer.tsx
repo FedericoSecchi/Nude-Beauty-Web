@@ -70,7 +70,7 @@ export function Footer() {
         <div className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-xs text-muted-ink">
           {/* Pie legal exacto del diseño de Coti. Saca el CUIT que pidió Soledad (pendiente, ver PR). */}
           <span>
-            © 2026 NUDE Cosmética Clean. · Diseñado y desarrollado por{' '}
+            © {new Date().getFullYear()} NUDE Cosmética Clean. · Diseñado y desarrollado por{' '}
             <a href="https://somoskosmos.com/" target="_blank" rel="noopener" className="underline-offset-[3px]">
               Somos Kosmos
             </a>

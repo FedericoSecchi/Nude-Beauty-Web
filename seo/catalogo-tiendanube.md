@@ -109,6 +109,7 @@
 ### vincha-con-velcro — Vincha con velcro — $8.200
 - URL Tiendanube: /productos/vincha-con-velcro/
 - Sujeta el pelo durante la rutina; ajustable.
+- Cada compra trae 1 vincha (Soledad, 2027-01-01).
 
 ### pads-desmaquillantes — Pads Desmaquillantes — $15.000
 - URL Tiendanube: /productos/pads-desmaquillantes/

@@ -4,12 +4,14 @@
   "disponible": true,
   "pesoGramos": 40,
   "imagenes": [
+    "/img/productos/vincha-con-velcro/03.webp",
+    "/img/productos/vincha-con-velcro/04.webp",
     "/img/productos/vincha-con-velcro/00.webp",
     "/img/productos/vincha-con-velcro/01.webp",
     "/img/productos/vincha-con-velcro/02.webp"
   ],
   "tamano": null,
-  "resumen": "Vincha ajustable con velcro: sujeta el pelo mientras hacés la rutina o te lavás la cara.",
+  "resumen": "Vincha ajustable con velcro: sujeta el pelo mientras hacés la rutina o te lavás la cara. Incluye 1 vincha.",
   "ingredientes": "Cierre de velcro, ajustable.",
   "modoDeUso": "Ponétela antes de lavarte la cara o empezar la rutina y ajustala con el velcro.",
   "avanzado": {

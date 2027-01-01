@@ -681,3 +681,7 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Recorrida de nudecosmetica.com en celular y compu: 20 páginas del sitemap, menú, tonos, descuentos, envíos, pedido y pantalla de Mercado Pago (sin pagar).
 - Arreglado: borrar la cantidad sacaba el producto del carrito (`components/CantidadInput.tsx`); la ficha del gloss se ensanchaba en el celular; la home prometía 5% por 2 productos cualquiera; faltaba la foto al compartir el link; página 404 en inglés; año del pie fijo.
 - `verify.sh`: 4 FAIL conocidos: 3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home (2,61 s, antes 2,71 s).
+
+## Lupa afuera e ícono del sitio (2027-01-01)
+- Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada. «Mi cuenta» queda como estaba.
+- Ícono de la pestaña y del celular con la imagen de Coti («n.» marrón sobre rosa): `app/favicon.ico`, `app/icon.png` y `app/apple-icon.png`.

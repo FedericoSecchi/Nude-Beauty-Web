@@ -54,13 +54,7 @@ export function Header() {
         </a>
 
         <div className="flex justify-end gap-1">
-          {/* Buscar y Mi cuenta: están en el diseño pero todavía no hacen nada (pendiente, ver PR). */}
-          <button type="button" aria-label="Buscar" className="relative grid h-11 w-11 place-items-center rounded-full border-0 bg-transparent hover:bg-white/15">
-            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
-          </button>
+          {/* Mi cuenta: está en el diseño pero todavía no hace nada (pendiente). La lupa la sacó Coti (2027-01-01). */}
           <button type="button" aria-label="Mi cuenta" className="relative grid h-11 w-11 place-items-center rounded-full border-0 bg-transparent hover:bg-white/15">
             <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-none stroke-current" strokeWidth={1.4} aria-hidden="true">
               <circle cx="12" cy="8.5" r="4" />

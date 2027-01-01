@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     locale: site.ogLocale,
     siteName: site.name,
     url: site.url,
+    images: [site.ogImage],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: site.url },

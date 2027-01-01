@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { urls } from '@/lib/urls';
 import { formatARS } from '@/lib/format';
+import { CantidadInput } from '@/components/CantidadInput';
 import { StickyCta } from '@/components/StickyCta';
 import { eventoEcommerce, itemGA } from '@/lib/analytics';
 
@@ -97,7 +98,7 @@ export function AddToCart({ slug, nombre, precio, variantes = [] }: Props) {
           </legend>
           <div className="mt-1.5 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
             {variantes.map((t) => (
-              <label key={t} className="shrink-0 cursor-pointer">
+              <label key={t} className="relative shrink-0 cursor-pointer">
                 <input
                   type="radio"
                   name="tono"
@@ -127,17 +128,7 @@ export function AddToCart({ slug, nombre, precio, variantes = [] }: Props) {
         <label htmlFor="cantidad" className="sr-only">
           Cantidad
         </label>
-        <input
-          id="cantidad"
-          type="number"
-          min={1}
-          max={20}
-          value={cantidad}
-          onChange={(e) =>
-            setCantidad(Math.min(20, Math.max(1, Math.floor(Number(e.target.value)) || 1)))
-          }
-          className="w-16 rounded border border-border bg-card px-3 py-2 text-center"
-        />
+        <CantidadInput id="cantidad" valor={cantidad} onCambio={setCantidad} />
         <button type="button" onClick={agregar} className="btn-primary flex-1">
           Agregá al carrito
         </button>

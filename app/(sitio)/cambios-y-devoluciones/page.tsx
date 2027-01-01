@@ -7,7 +7,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Cambios y devoluciones',
   description:
-    'Política de cambios y devoluciones de NUDE Cosmética Clean. Devoluciones y cambios dentro de los 10 días corridos, sellos intactos y procedimiento por WhatsApp o email.',
+    'Cambios y devoluciones de NUDE Cosmética Clean: dentro de los 10 días corridos, con los sellos intactos, por WhatsApp o email.',
   alternates: { canonical: urls.cambios },
 };
 

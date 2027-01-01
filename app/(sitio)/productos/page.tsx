@@ -16,7 +16,7 @@ const modoWhatsapp = process.env.NEXT_PUBLIC_MODO_VENTA === 'whatsapp';
 export const metadata: Metadata = {
   title: 'Productos de cosmética natural',
   description:
-    'Todos los productos de NUDE Cosmética Clean: cosmética facial, corporal, kits y accesorios. Fórmulas con activos nombrados, hechas a mano. 20% off por transferencia y envíos a todo el país.',
+    'Cosmética natural facial y corporal, kits de skincare y accesorios, hechos a mano. 20% off por transferencia y envíos a todo el país.',
   alternates: { canonical: urls.productos },
 };
 

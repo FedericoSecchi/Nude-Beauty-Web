@@ -691,3 +691,12 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada.
 - También por decisión de Coti: afuera «Mi cuenta» (no hacía nada) y, en la home, «Ver más rutinas» y «Ver más preguntas» (llevaban a la misma sección).
 - Ícono de la pestaña y del celular con la imagen de Coti («n.» marrón sobre rosa): `app/favicon.ico`, `app/icon.png` y `app/apple-icon.png`.
+
+### SEO · fase 1 (2027-01-01)
+
+- Home: productos, rutina, ingredientes y preguntas salen escritos en el HTML (`lib/home-estatica.ts` corre el script de Coti en el build). Antes solo existían después de ejecutar JavaScript. Comparada contra `main` en 390 y 1366 px: se ve igual.
+- Título de la home con «cosmética natural y skincare». Títulos de las fichas con la búsqueda principal primero y sufijo corto («· NUDE»): todos ≤ 60 caracteres, descripciones ≤ 155.
+- Texto alternativo en 9 fotos de la home. El sitemap deja de informar como «modificado hoy» todas las páginas en cada deploy.
+- LCP mobile de la home: 2,62 s, igual que `main` medido en la misma máquina (sigue arriba del tope de 2,5 s). Las fotos de la tira esperan 150 ms, como antes: sin eso subía 0,35 s.
+- `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home); el resto en verde.
+- Pendiente: export de Search Console (Windsor pausado), Merchant Center, pie de página con productos (diseño de Coti).

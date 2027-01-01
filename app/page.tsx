@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getAjustesTienda, getProductos } from '@/lib/catalogo';
 import { JsonLd } from '@/components/JsonLd';
 import { LOGO_PATHS } from '@/components/Logo';
+import { ESPERA_TIRA, homeEstatica } from '@/lib/home-estatica';
 import { itemListJsonLd } from '@/lib/jsonld';
 import { precioConTransferencia } from '@/lib/pricing';
 import { site } from '@/lib/site';
@@ -20,11 +21,14 @@ import { site } from '@/lib/site';
 //   - fotos img/… → /img/coti/…
 //   - precios del catálogo (panel de Soledad) en vez de los fijos del prototipo
 //   - el "+" agrega al carrito real (coti/sistemas.js) y el ícono del carrito lleva a /carrito/
+//   - las listas que arma su script (productos, rutina, ingredientes, preguntas) salen ya escritas en el
+//     HTML, para buscadores e IA (lib/home-estatica.ts). Se ven igual.
+//   - texto alternativo en las fotos que no lo traían
 //   - data-wa-ubicacion en los links de WhatsApp para medir clics en GA4
 // El header y el pie del resto del sitio no se usan acá: la home trae los de Coti.
 
 export const metadata: Metadata = {
-  title: 'Nude - Cosmética Clean',
+  title: 'Cosmética natural y skincare · NUDE Cosmética Clean',
   description: site.description,
   openGraph: { title: 'Nude - Cosmética Clean', description: site.description, images: [site.ogImage] },
 };
@@ -77,7 +81,7 @@ export default function HomePage() {
   const kit = 'kit-facial-new-skin';
   const logo = LOGO_PATHS.map((d) => `<path d="${d}"/>`).join('');
 
-  const cuerpo = reemplazar(
+  const cuerpoBase = reemplazar(
     leer('cuerpo.html'),
     [
       ['{{LOGO}}', logo],
@@ -116,6 +120,16 @@ export default function HomePage() {
         '<li><a data-wa-ubicacion="footer" href="https://wa.me/5493517033348" target="_blank" rel="noopener">WhatsApp',
       ],
       ['<a class="wa" href="https://wa.me/5493517033348"', '<a class="wa" data-wa-ubicacion="flotante" href="https://wa.me/5493517033348"'],
+      // Texto alternativo (no se ve): las fotos venían con alt vacío.
+      ['contorno-ojos.jpg" alt=""', 'contorno-ojos.jpg" alt="Crema aplicada debajo del ojo"'],
+      ['serum-gota.jpg" alt=""', 'serum-gota.jpg" alt="Gota de sérum cayendo sobre la piel"'],
+      ['img/coti/p/kit-facial-new-skin.jpg" alt=""', 'img/coti/p/kit-facial-new-skin.jpg" alt="Kit Facial New Skin de NUDE"'],
+      ['img/coti/p/kit-facial-experiencia-completa.jpg" alt=""', 'img/coti/p/kit-facial-experiencia-completa.jpg" alt="Kit Facial Experiencia Completa de NUDE"'],
+      ['botella-mar.jpg" alt=""', 'botella-mar.jpg" alt="Botella de Agua Micelar Nude en la orilla del mar"'],
+      ['img/coti/crema.jpg" alt=""', 'img/coti/crema.jpg" alt="Crema aplicada en la mejilla"'],
+      ['img/coti/scrub.jpg" alt=""', 'img/coti/scrub.jpg" alt="Exfoliación suave en los labios"'],
+      ['img/coti/agua.jpg" alt=""', 'img/coti/agua.jpg" alt="Mujer de espaldas en agua de mar cristalina"'],
+      ['img/coti/espalda.jpg" alt=""', 'img/coti/espalda.jpg" alt="Mujer frente al mar"'],
       // Newsletter apagado (decisión de Fede, 2026-12-26): el formulario pedía el mail y no lo guardaba.
       // Queda el bloque de Coti con su foto y su título; en lugar del formulario, el link a Instagram.
       // Para volver a prenderlo, sacar estos dos reemplazos y el de script.js, y conectar el envío.
@@ -132,7 +146,7 @@ export default function HomePage() {
     // se ven, solo cuándo se bajan. Las que Coti ya marcó lazy quedan igual.
     .replace(/<img (?![^>]*loading=)(?![^>]*hero\.webp)/g, '<img loading="lazy" ');
 
-  const script = reemplazar(
+  const scriptTienda = reemplazar(
     leer('script.js'),
     [
       ['const fmt=n=>', 'for(const s in P){const v=window.__nude.precios[s];if(v)P[s].p=v}\nconst fmt=n=>'],
@@ -154,6 +168,19 @@ export default function HomePage() {
       ['n++;count.textContent=n;', 'n=window.__nude.agregar(b.dataset.add,P[b.dataset.add].n,P[b.dataset.add].p);count.textContent=n;'],
     ],
     'script.js',
+  );
+
+  const { listas, script } = homeEstatica(scriptTienda, { precios, transf });
+  const cuerpo = ESPERA_TIRA + reemplazar(
+    cuerpoBase,
+    [
+      ['id="chips"></div>', `id="chips">${listas.chips}</div>`],
+      ['id="rail" tabindex="-1"></div>', `id="rail" tabindex="-1">${listas.rail}</div>`],
+      ['id="steps"></ol>', `id="steps">${listas.steps}</ol>`],
+      ['id="acts"></ul>', `id="acts">${listas.acts}</ul>`],
+      ['<div id="faq"></div>', `<div id="faq">${listas.faq}</div>`],
+    ],
+    'cuerpo.html',
   );
 
   const datos = `window.__nude=${JSON.stringify({ precios, transf })};`;

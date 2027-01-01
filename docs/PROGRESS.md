@@ -684,5 +684,5 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 
 ## Fotos nuevas de la vincha (2027-01-01)
 - Fotos que mandó Soledad (hechas con IA): `03.webp` (producto) queda como principal y `04.webp` (en uso) segunda. Las tres fotos reales siguen en la galería. La vincha ya no comparte la foto principal con la toalla, que no se tocó.
-- La home no muestra la vincha: sin cambios ahí. Pendiente: que Soledad confirme que cada compra es 1 vincha (la foto muestra dos) para aclararlo en la ficha.
+- La home no muestra la vincha: sin cambios ahí. Soledad confirmó que cada compra trae 1 vincha (la foto muestra dos): la ficha dice «Incluye 1 vincha.».
 - `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home, 2,62 s); el resto en verde.

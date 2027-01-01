@@ -7,7 +7,7 @@ updatedAt: 2026-10-26
 
 # Vincha para skincare, con velcro: sujeta el pelo durante la rutina
 
-Vincha ajustable con velcro: sujeta el pelo mientras hacés la rutina o te lavás la cara.
+Vincha ajustable con velcro: sujeta el pelo mientras hacés la rutina o te lavás la cara. Incluye 1 vincha.
 
 ## Cómo se usa
 

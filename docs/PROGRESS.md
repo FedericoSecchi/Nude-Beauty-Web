@@ -682,6 +682,11 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Arreglado: borrar la cantidad sacaba el producto del carrito (`components/CantidadInput.tsx`); la ficha del gloss se ensanchaba en el celular; la home prometía 5% por 2 productos cualquiera; faltaba la foto al compartir el link; página 404 en inglés; año del pie fijo.
 - `verify.sh`: 4 FAIL conocidos: 3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home (2,61 s, antes 2,71 s).
 
+## Fotos nuevas de la vincha (2027-01-01)
+- Fotos que mandó Soledad (hechas con IA): `03.webp` (producto) queda como principal y `04.webp` (en uso) segunda. Las tres fotos reales siguen en la galería. La vincha ya no comparte la foto principal con la toalla, que no se tocó.
+- La home no muestra la vincha: sin cambios ahí. Soledad confirmó que cada compra trae 1 vincha (la foto muestra dos): la ficha dice «Incluye 1 vincha.».
+- `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home, 2,62 s); el resto en verde.
+
 ## Lupa afuera e ícono del sitio (2027-01-01)
 - Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada. «Mi cuenta» queda como estaba.
 - Ícono de la pestaña y del celular con la imagen de Coti («n.» marrón sobre rosa): `app/favicon.ico`, `app/icon.png` y `app/apple-icon.png`.

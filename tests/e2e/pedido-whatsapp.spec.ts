@@ -57,15 +57,13 @@ test('ficha → carrito → «Enviar pedido por WhatsApp» con el total', async 
   console.log(`[e2e] wa.me con total ${pesos(esperado.totalTransferencia)}`);
 });
 
-test('retiro → el mensaje sale de la function con la dirección (preview) o sin ella (local, sin functions)', async ({ page, baseURL }) => {
+test('retiro → el mensaje sale sin la dirección exacta', async ({ page }) => {
   const { productos, tienda } = leerContenido(CONTENIDO);
-  const remoto = Boolean(baseURL?.startsWith('https://'));
   const compradora = { nombre: 'E2E Nude', telefono: '351 000 0000' };
   const esperado = armarPedidoWhatsapp([{ slug: SLUG, cantidad: 2 }], productos, tienda, {
     nombre: NOMBRE_RETIRO,
     costo: 0,
     retiro: true,
-    direccionRetiro: null,
   }, compradora);
 
   // wa.me no se abre de verdad: se captura la URL de la pestaña nueva.
@@ -86,12 +84,10 @@ test('retiro → el mensaje sale de la function con la dirección (preview) o si
   ]);
   await popup.waitForURL(/^https:\/\/wa\.me\//);
   const texto = new URL(popup.url()).searchParams.get('text') ?? '';
-  // La dirección real solo está en Netlify: en el preview se pide que venga y se compara el resto.
-  expect(texto.replace(/^Dirección de retiro: .+\n/m, '')).toBe(esperado.texto);
+  expect(texto).toBe(esperado.texto);
   expect(texto).toContain('Entrega: Retiro en Mendiolaza · gratis');
   if (tienda.alias) expect(texto).toContain(`Alias para transferir: ${tienda.alias}`);
-  expect(texto.includes('Dirección de retiro:')).toBe(remoto);
-  console.log(`[e2e] retiro por WhatsApp ${remoto ? 'con' : 'sin'} dirección · total ${pesos(esperado.totalTransferencia)}`);
+  console.log(`[e2e] retiro por WhatsApp sin dirección · total ${pesos(esperado.totalTransferencia)}`);
 });
 
 test('crear-pedido no guarda pedidos en modo WhatsApp (preview)', async ({ request, baseURL }) => {

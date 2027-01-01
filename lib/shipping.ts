@@ -34,6 +34,9 @@ export class ShippingError extends Error {
 
 export const NOMBRE_RETIRO = 'Retiro en Mendiolaza';
 
+// La dirección exacta no se muestra nunca en la web, ni después de comprar (Soledad, 2027-01-01).
+export const ACLARACION_RETIRO = 'Después de comprar, coordinás la dirección y el día con Soledad por WhatsApp.';
+
 export function calcularEnvio(
   seleccion: EnvioSeleccion,
   envios: AjustesEnvios,
@@ -217,7 +220,7 @@ export function listarOpciones(envios: AjustesEnvios) {
       nombre: NOMBRE_RETIRO,
       costo: envios.retiro.costo || 0,
       plazoTexto: envios.retiro.direccionTexto,
-      aclaracion: '',
+      aclaracion: ACLARACION_RETIRO,
       modo: 'retiro',
     });
   }

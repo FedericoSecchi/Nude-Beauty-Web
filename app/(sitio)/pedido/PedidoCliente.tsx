@@ -24,8 +24,7 @@ interface PedidoPublico {
   alias?: string | null;
   cbu?: string | null;
   titular?: string | null;
-  // direccionRetiro: solo en pedidos con retiro (la manda estado-pedido; no está en el sitio).
-  entrega: { modo: 'envio' | 'retiro'; zona: string; direccionRetiro?: string; envioGratis?: boolean };
+  entrega: { modo: 'envio' | 'retiro'; zona: string; envioGratis?: boolean };
   creado: string;
 }
 
@@ -233,14 +232,12 @@ export function PedidoCliente() {
       {estado.entrega.modo === 'retiro' && estado.estado !== 'cancelado' && estado.estado !== 'reembolsado' ? (
         <section className="card mt-6">
           <h2 className="font-heading text-xl mb-2">Retiro en Mendiolaza</h2>
-          {estado.entrega.direccionRetiro ? (
-            <p className="text-ink/80">
-              Retirás en <span data-testid="direccion-retiro" className="font-medium">{estado.entrega.direccionRetiro}</span>.
-              Soledad te escribe por WhatsApp para coordinar el día.
-            </p>
-          ) : (
-            <p className="text-ink/80">Soledad te escribe por WhatsApp con la dirección y para coordinar el día.</p>
-          )}
+          <p className="text-ink/80">
+            El retiro es gratis. Para la dirección y el día,{' '}
+            <a data-wa-ubicacion="pedido_retiro" href={waLink(waMessages.retiro(estado.id))} target="_blank" rel="noopener noreferrer" className="link-ghost">
+              escribile a Soledad por WhatsApp
+            </a>.
+          </p>
         </section>
       ) : null}
 

@@ -334,9 +334,8 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
     // teléfono).
     eventoEcommerce('click_whatsapp', pedidoWa.totalTransferencia, itemsGA);
     if (esRetiro) {
-      // La dirección exacta del retiro no está en el sitio: el mensaje con la dirección lo arma la
-      // function pedido-whatsapp. Si no responde, sale el mismo mensaje sin la dirección y Soledad
-      // la pasa por el chat. La pestaña se abre ya (dentro del clic) para que no la bloqueen.
+      // El mensaje con retiro lo arma la function pedido-whatsapp, con los precios del servidor. Si no
+      // responde, sale el que armó el carrito. Soledad pasa la dirección por el chat. La pestaña se abre ya (dentro del clic) para que no la bloqueen.
       e.preventDefault();
       const respaldo = waLink(pedidoWa.texto);
       const ventana = window.open('', '_blank');
@@ -360,7 +359,7 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
           const data = res.ok ? ((await res.json()) as { url?: unknown }) : null;
           if (typeof data?.url === 'string' && data.url.startsWith('https://wa.me/')) destino = data.url;
         } catch {
-          /* sin function (o caída): mensaje sin dirección */
+          /* sin function (o caída): mensaje armado en el carrito */
         }
         if (ventana) {
           ventana.opener = null;

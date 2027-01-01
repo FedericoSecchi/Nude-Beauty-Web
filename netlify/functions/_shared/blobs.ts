@@ -71,7 +71,7 @@ export interface PedidoGuardado extends SeguimientoAviso {
     localidad?: string;
     provincia?: string;
     cp?: string;
-    /** Solo con retiro: la dirección exacta (snapshot del build). Va en /pedido/ y en el aviso a la planilla. */
+    /** Solo con retiro: la dirección exacta (snapshot del build). Va solo en el aviso a la planilla de Soledad. */
     direccionRetiro?: string;
     /** Si un proveedor de envíos cotizó (lib/shipping.ts › ProveedorEnvio). */
     proveedorEnvio?: string;

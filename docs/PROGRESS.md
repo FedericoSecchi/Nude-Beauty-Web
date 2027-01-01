@@ -691,3 +691,9 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada.
 - También por decisión de Coti: afuera «Mi cuenta» (no hacía nada) y, en la home, «Ver más rutinas» y «Ver más preguntas» (llevaban a la misma sección).
 - Ícono de la pestaña y del celular con la imagen de Coti («n.» marrón sobre rosa): `app/favicon.ico`, `app/icon.png` y `app/apple-icon.png`.
+
+## Retiro sin dirección exacta, tampoco después de comprar (2027-01-01)
+- Pedido de Soledad. Antes `/pedido/` mostraba la dirección a cualquiera que creara un pedido con retiro, aunque no lo pagara. Ahora ni `estado-pedido` ni `pedido-whatsapp` la devuelven: la web dice «Retiro en Mendiolaza, gratis» y que la dirección y el día se coordinan con Soledad por WhatsApp (con link y mensaje armado en `/pedido/`).
+- El aviso a la planilla de Soledad no cambia. `RETIRO_DIRECCION` sigue en Netlify: la usa ese aviso y la puerta que frena el build si aparece en el sitio.
+- La home suma el retiro gratis en la pregunta de envíos. Falta que Soledad confirme el nombre del barrio; cuando esté, va en el panel (Ajustes → Costos de envío → Retiro).
+- `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home, 2,61 s); el resto en verde.

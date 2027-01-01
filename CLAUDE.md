@@ -44,8 +44,8 @@ netlify/
     crear-pedido.ts        valida, recalcula totales y guarda en Blobs
     mp-webhook.ts          valida x-signature + consulta pago a MP
     cotizar-envio.ts       costo del envío por correo (sucursal y domicilio) según el código postal
-    estado-pedido.ts       devuelve estado público (sin datos personales; dirección de retiro solo si es retiro)
-    pedido-whatsapp.ts     modo WhatsApp: arma el mensaje en el servidor (único lugar con la dirección de retiro)
+    estado-pedido.ts       devuelve estado público (sin datos personales ni dirección de retiro)
+    pedido-whatsapp.ts     modo WhatsApp: arma el mensaje en el servidor (sin la dirección de retiro)
     _data/catalogo.json    snapshot del build para las funciones
 scripts/
   verify.sh                gate obligatorio antes de pushear (ver §9 del PLAN)
@@ -93,7 +93,7 @@ Las carga Fede en Netlify. Si falta alguna: el código la tolera, el check que d
 | `ORDER_WEBHOOK_URL` | URL de la app web de Apps Script (`apps-script/pedidos.gs`) a la que se avisan los pedidos. **Sin esta variable en el build no se cobra en la web** (modo pedido por WhatsApp, `lib/modo-venta.mjs`) |
 | `ORDER_WEBHOOK_SECRET` | Secreto que va en el cuerpo del aviso (`secreto`). Lo genera la función `preparar` del script |
 | `E2E_TOKEN` | Habilita e2e remotos sin disparar avisos reales (header `x-e2e-token`) |
-| `RETIRO_DIRECCION` | Dirección exacta de retiro. Solo en Netlify, nunca en el repo (es público). Se lee en el build: si cambia, hay que redeployar. Sin ella, el pedido dice que Soledad la pasa por WhatsApp |
+| `RETIRO_DIRECCION` | Dirección exacta de retiro. Solo en Netlify, nunca en el repo (es público). Se lee en el build: si cambia, hay que redeployar. No se muestra nunca en la web ni a quien compra: va solo en el aviso a la planilla, y Soledad la pasa por WhatsApp |
 | `MICORREO_USUARIO`, `MICORREO_CLAVE` | Credenciales de la API MiCorreo (las da Correo Argentino). Sin ellas el envío por correo queda «a coordinar» |
 | `MICORREO_CLIENTE` | Número de cliente de MiCorreo de Soledad (`customerId`) |
 | `MICORREO_URL` | Opcional: ambiente de prueba (`https://apitest.correoargentino.com.ar/micorreo/v1`). Vacío = producción |

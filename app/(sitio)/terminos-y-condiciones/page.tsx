@@ -87,7 +87,7 @@ export default function TerminosPage() {
         domicilio. Si dice «a coordinar», te lo pasamos por WhatsApp. Si el pedido lleva un kit
         facial o la Nude Bag, el envío a sucursal de correo es gratis.
         {envios.retiro.habilitado
-          ? ` ${envios.retiro.direccionTexto}: la dirección exacta te la pasamos cuando confirmás el pedido.`
+          ? ` ${envios.retiro.direccionTexto}: después de comprar, coordinás la dirección y el día con Soledad por WhatsApp.`
           : ''}
       </p>
 

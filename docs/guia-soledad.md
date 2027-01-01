@@ -63,7 +63,7 @@ En **Ajustes → Costos de envío**, más abajo, está **Retiro en Mendiolaza**:
 
 - **¿Se puede retirar?**: prendido = el carrito ofrece «Retiro en Mendiolaza · Gratis».
 - **Días y horario (se ve en la web)**: hoy dice «Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h». Si cambiás el horario, cambialo acá (por ejemplo «…de lunes a viernes de 10 a 17 h») y publicá. **No pongas la dirección en este campo**: lo ve cualquiera.
-- **Dirección exacta**: ya no se carga en el panel, para que no quede a la vista. Solo la ve quien ya hizo un pedido con retiro (en la página de su pedido y en el mensaje de WhatsApp), y te llega en el aviso del pedido. Si cambia, avisale a Fede.
+- **Dirección exacta**: ya no se carga en el panel, para que no quede a la vista. No la ve nadie en la web, ni siquiera quien compra: después de comprar te escriben por WhatsApp y se la pasás vos. En el aviso del pedido te sigue llegando. Si cambia, avisale a Fede.
 - **Costo**: 0 = gratis.
 
 Tocá **Publicar** y después **Publicar ahora**.

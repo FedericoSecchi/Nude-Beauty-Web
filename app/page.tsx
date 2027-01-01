@@ -146,7 +146,7 @@ export default function HomePage() {
       [NEWSLETTER_JS, ''],
       // Envío gratis (Soledad, 2026-12-27): solo con un kit facial o la Nude Bag y solo a sucursal de correo. No hay envío
       // gratis desde $ 100.000. La etiqueta pasa a decir «a sucursal» y la llevan los dos kits.
-      ['El envío es gratis en compras superiores a $ 100.000.', 'Si tu pedido lleva un kit facial o la Nude Bag, el envío a sucursal de correo es gratis.'],
+      ['El envío es gratis en compras superiores a $ 100.000.', 'Si tu pedido lleva un kit facial o la Nude Bag, el envío a sucursal de correo es gratis. También podés retirar gratis en Mendiolaza, Córdoba: lo coordinás con Soledad por WhatsApp.'],
       ['<span class="dot"></span>Envío gratis</span>', '<span class="dot"></span>Envío gratis a sucursal</span>'],
       ["t:['mas','hidra'],w:''}", "t:['mas','hidra'],w:'',g:1}"],
       // 5% por cantidad: solo por unidades del mismo producto (Soledad, 2026-12-30).

@@ -79,7 +79,7 @@ async function comprar(page: import('@playwright/test').Page, entrega: string) {
   await expect(page.getByText(/falta la transferencia/i)).toBeVisible();
 }
 
-test('retiro · 2 unidades: /pedido/ con alias, total 5% + 20% y la dirección del retiro', async ({ page }) => {
+test('retiro · 2 unidades: /pedido/ con alias, total 5% + 20% y WhatsApp para el retiro, sin la dirección', async ({ page }) => {
   const { productos, tienda } = leerContenido(CONTENIDO);
   const esperado = calcularTotal([{ slug: SLUG, cantidad: 2 }], productos, tienda, 'transferencia', 0);
   expect(esperado.total).toBe(35416); // ejemplo de Soledad, con el precio actual del serum
@@ -90,7 +90,9 @@ test('retiro · 2 unidades: /pedido/ con alias, total 5% + 20% y la dirección d
   await expect(page.getByTestId('cbu')).toHaveCount(0);
   await expect(page.getByTestId('monto')).toHaveText(formatARS(35416));
   await expect(page.getByTestId('total')).toHaveText(formatARS(35416));
-  await expect(page.getByTestId('direccion-retiro')).toHaveText(DIRECCION_PRUEBA);
+  await expect(page.locator('body')).not.toContainText(DIRECCION_PRUEBA);
+  const wa = page.getByRole('link', { name: 'escribile a Soledad por WhatsApp' });
+  expect(new URL((await wa.getAttribute('href')) ?? '').searchParams.get('text')).toMatch(/pedido NUDE-\S+ con retiro en Mendiolaza/);
   expect(avisos.avisosOk).toHaveLength(1);
   expect(avisos.avisosOk[0].entrega.direccionRetiro).toBe(DIRECCION_PRUEBA);
 });
@@ -99,7 +101,7 @@ test('envío económico · 2 unidades: total 5% + 20% + $3.500 y sin dirección 
   await comprar(page, 'envio-economico');
   await expect(page.getByTestId('alias')).toHaveText('NUDE.CLEAN.CARE');
   await expect(page.getByTestId('monto')).toHaveText(formatARS(35416 + 3500));
-  await expect(page.getByTestId('direccion-retiro')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Retiro en Mendiolaza' })).toHaveCount(0);
 });
 
 // Correo Argentino de mentira: agrega /token y /rates al fetch falso y completa pesos y caja.

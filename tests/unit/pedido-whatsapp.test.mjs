@@ -126,20 +126,14 @@ test('ejemplo de Soledad · 2 × $23.300 → $35.416, con alias y envío económ
   ].join('\n'));
 });
 
-test('retiro · gratis; la dirección va solo si la pasa el servidor', () => {
-  const sinDireccion = wa.armarPedidoWhatsapp(
+test('retiro · gratis, sin línea de dirección', () => {
+  const r = wa.armarPedidoWhatsapp(
     [{ slug: 'serum', cantidad: 1 }], PRODUCTOS, { ...tienda(true), ...PAGO },
     { nombre: 'Retiro en Mendiolaza', costo: 0, retiro: true }, COMPRADORA,
   );
-  assert.ok(sinDireccion.texto.includes('Entrega: Retiro en Mendiolaza · gratis'));
-  assert.ok(!sinDireccion.texto.includes('Dirección de retiro'));
-  // Dirección inventada: la real solo está en el panel y en el snapshot de las functions.
-  const conDireccion = wa.armarPedidoWhatsapp(
-    [{ slug: 'serum', cantidad: 1 }], PRODUCTOS, { ...tienda(true), ...PAGO },
-    { nombre: 'Retiro en Mendiolaza', costo: 0, retiro: true, direccionRetiro: 'Calle Falsa 123, Mendiolaza' }, COMPRADORA,
-  );
-  assert.ok(conDireccion.texto.includes('Entrega: Retiro en Mendiolaza · gratis\nDirección de retiro: Calle Falsa 123, Mendiolaza'));
-  assert.equal(conDireccion.totalTransferencia, 18640);
+  assert.ok(r.texto.includes('Entrega: Retiro en Mendiolaza · gratis'));
+  assert.ok(!r.texto.includes('Dirección de retiro'));
+  assert.equal(r.totalTransferencia, 18640);
 });
 
 test('sin alias ni CBU: no hay línea de datos para transferir', () => {

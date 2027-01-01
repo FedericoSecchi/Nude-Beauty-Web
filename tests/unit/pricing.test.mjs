@@ -366,6 +366,7 @@ test('listarOpciones · aclaración de la zona y retiro gratis con el texto púb
   const ops = shipping.listarOpciones({ ...ENVIOS_PROV, zonas: [{ ...ENVIOS_PROV.zonas[0], aclaracion: 'Si no estás en la zona…' }] });
   assert.equal(ops[0].aclaracion, 'Si no estás en la zona…');
   assert.deepEqual([ops[1].id, ops[1].costo, ops[1].plazoTexto], ['retiro', 0, 'Retiro gratis']);
+  assert.equal(ops[1].aclaracion, shipping.ACLARACION_RETIRO);
 });
 
 // Tonos (gloss, Soledad 29-10-2026): con variantes el tono es obligatorio y tiene que existir.

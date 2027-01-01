@@ -1,7 +1,7 @@
 // Modo «pedido por WhatsApp» (lib/modo-venta.mjs): el carrito arma este mensaje y abre wa.me.
 // No se crea pedido en Blobs ni se avisa a la planilla: Soledad responde con los datos para pagar.
-// Con retiro, el mensaje lo arma la function pedido-whatsapp, que es la única que conoce la dirección
-// exacta (no va en el sitio estático); si no responde, el carrito usa este mismo armado sin dirección.
+// Con retiro, el mensaje lo arma la function pedido-whatsapp; si no responde, el carrito usa este mismo
+// armado. La dirección exacta no va en el mensaje: la pasa Soledad por el chat.
 import { calcularTotal, type AjustesDescuentos, type CarritoItem } from './pricing';
 import { formatARS } from './format';
 import type { AjustesTienda, Producto } from './types';
@@ -14,8 +14,6 @@ export interface EntregaWhatsapp {
   retiro?: boolean;
   /** Envío gratis (kits a sucursal): costo 0 que no hay que coordinar. */
   gratis?: boolean;
-  /** Solo la function la completa (snapshot del build). */
-  direccionRetiro?: string | null;
 }
 
 export interface CompradoraWhatsapp {
@@ -77,7 +75,6 @@ export function armarPedidoWhatsapp(
     `Con transferencia: ${pesos(conTransferencia)} (${etiquetas.join(' + ')})`,
     lineaEntrega(entrega),
   ];
-  if (entrega.retiro && entrega.direccionRetiro) lineas.push(`Dirección de retiro: ${entrega.direccionRetiro}`);
   if (entrega.costo > 0) lineas.push(`Total con transferencia y envío: ${pesos(t.total)}`);
 
   // Datos para transferir, si están cargados en el panel: así la clienta ya los tiene en el chat.

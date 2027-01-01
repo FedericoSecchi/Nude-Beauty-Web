@@ -60,7 +60,7 @@ test('sin webhook (alias cargado): crear-pedido no guarda nada', async () => {
   assert.equal(avisos.avisos.length, 0);
 });
 
-test('sin webhook: pedido-whatsapp con retiro trae la dirección exacta y el alias', async () => {
+test('sin webhook: pedido-whatsapp con retiro trae el alias y nunca la dirección exacta', async () => {
   setSnapshot(snapshot({ webhookAviso: false }));
   const res = await post(whatsapp, { items: [{ slug: SERUM.slug, cantidad: 2 }], comprador: COMPRADORA, entrega: { modo: 'retiro' } });
   assert.equal(res.status, 200);
@@ -70,12 +70,11 @@ test('sin webhook: pedido-whatsapp con retiro trae la dirección exacta y el ali
   const lineas = body.texto.split('\n');
   assert.ok(lineas.includes('Con transferencia: $ 35.416 (5% en 2 o más iguales + 20% off)'));
   assert.ok(lineas.includes('Entrega: Retiro en Mendiolaza · gratis'));
-  assert.ok(lineas.includes(`Dirección de retiro: ${DIRECCION}`));
+  assert.ok(!JSON.stringify(body).includes(DIRECCION));
   assert.ok(lineas.includes('Alias para transferir: NUDE.CLEAN.CARE (María Soledad Tarantelli)'));
   assert.ok(body.url.startsWith('https://wa.me/5493517033348?text='));
   assert.equal(new URL(body.url).searchParams.get('text'), body.texto);
-  // Para el reporte: sin la dirección exacta (los logs y el PR son públicos).
-  console.log(`[ejemplo] mensaje de WhatsApp (retiro):\n${body.texto.replace(DIRECCION, '[dirección del panel]')}`);
+  console.log(`[ejemplo] mensaje de WhatsApp (retiro):\n${body.texto}`);
 });
 
 test('sin webhook: pedido-whatsapp con envío no trae la dirección del retiro', async () => {
@@ -109,7 +108,7 @@ test('sin alias ni CBU, aunque haya webhook: crear-pedido 409', async () => {
   assert.equal(res.status, 409);
 });
 
-test('con webhook: retiro por transferencia → total $35.416, aviso con direccionRetiro y /pedido/ con alias y dirección', async () => {
+test('con webhook: retiro por transferencia → total $35.416, aviso con direccionRetiro y /pedido/ con alias y sin dirección', async () => {
   setSnapshot(snapshot({ webhookAviso: true }));
   const avisos = fakeFetch();
   const res = await post(crear, pedido({ modo: 'retiro' }));
@@ -130,7 +129,8 @@ test('con webhook: retiro por transferencia → total $35.416, aviso con direcci
   assert.equal(pub.titular, 'María Soledad Tarantelli');
   assert.equal(pub.cbu, null);
   assert.equal(pub.total, 35416);
-  assert.equal(pub.entrega.direccionRetiro, DIRECCION);
+  assert.deepEqual(pub.entrega, { modo: 'retiro', zona: 'Retiro en Mendiolaza' });
+  assert.ok(!JSON.stringify(pub).includes(DIRECCION), 'la dirección no sale en /pedido/');
   assert.ok(!('comprador' in pub), 'sin datos personales');
 });
 

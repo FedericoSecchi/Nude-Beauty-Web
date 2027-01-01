@@ -43,14 +43,12 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
     alias: pedido.pago.alias,
     cbu: pedido.pago.cbu,
     titular: pedido.pago.titular,
-    // La dirección exacta del retiro solo para pedidos con retiro (no está en el sitio estático).
+    // La dirección exacta del retiro no sale nunca de acá: cualquiera puede crear un pedido sin pagarlo.
+    // Soledad la pasa por WhatsApp.
     entrega: {
       modo: pedido.entrega.modo,
       zona: pedido.entrega.zona,
       ...(pedido.entrega.envioGratis ? { envioGratis: true } : {}),
-      ...(pedido.entrega.modo === 'retiro' && pedido.entrega.direccionRetiro
-        ? { direccionRetiro: pedido.entrega.direccionRetiro }
-        : {}),
     },
     creado: pedido.creado,
   };

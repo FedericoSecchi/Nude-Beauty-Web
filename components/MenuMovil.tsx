@@ -3,11 +3,19 @@
 import { useEffect, useRef } from 'react';
 import { urls } from '@/lib/urls';
 
-const items = [
-  { href: urls.productos, label: 'productos' },
-  { href: '/#rutina', label: 'rutinas' },
-  { href: '/#activos', label: 'ingredientes' },
-  { href: '/#faq', label: 'faqs' },
+// Las mismas categorías que la sección de la home (pedido de Soledad, 30-12-2026).
+const categorias = [
+  { href: `${urls.productos}#face`, label: 'facial' },
+  { href: `${urls.productos}#body`, label: 'corporal' },
+  { href: `${urls.productos}#sets`, label: 'kits y regalos' },
+  { href: `${urls.productos}#accesorios`, label: 'accesorios' },
+];
+
+const secciones = [
+  { href: urls.productos, label: 'Todos los productos' },
+  { href: '/#rutina', label: 'Rutinas' },
+  { href: '/#activos', label: 'Ingredientes' },
+  { href: '/#faq', label: 'FAQs' },
 ];
 
 // Menú mobile a pantalla completa, igual al de la home (coti/coti.css, .menu). Abre y cierra sin
@@ -49,11 +57,16 @@ export function MenuMovil() {
         }}
       >
         <ul className="menu-l">
-          {items.map((i) => (
+          {categorias.map((i) => (
             <li key={i.href}>
-              <a href={i.href}>
-                {i.label}
-              </a>
+              <a href={i.href}>{i.label}</a>
+            </li>
+          ))}
+        </ul>
+        <ul className="menu-s">
+          {secciones.map((i) => (
+            <li key={i.href}>
+              <a href={i.href}>{i.label}</a>
             </li>
           ))}
         </ul>

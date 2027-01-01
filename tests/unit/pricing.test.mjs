@@ -145,7 +145,7 @@ test('ejemplo de Soledad · 2 × $23.300 con transferencia = $35.416', () => {
   assert.deepEqual(t.descuentos.map((d) => d.monto), [2330, 8854]);
   assert.equal(t.subtotal - t.descuentos[0].monto, 44270);
   assert.equal(t.total, 35416);
-  assert.match(t.descuentos[0].motivo, /2 o más unidades \(5%\)/);
+  assert.match(t.descuentos[0].motivo, /2 o más unidades iguales \(5%\)/);
   assert.equal(t.descuentos[1].motivo, '20% off por transferencia');
 });
 
@@ -379,6 +379,27 @@ test('calcularLineas · con tonos exige uno válido y lo suma al nombre de la l�
     () => pricing.calcularLineas([{ slug: 'g', cantidad: 1, variante: 'Violeta' }], [gloss]),
     /elegí el tono/,
   );
+});
+
+test('5% por cantidad · dos productos distintos no lo llevan (Soledad, 30-12-2026)', () => {
+  const carrito = [{ slug: 'a', cantidad: 1 }, { slug: 'b', cantidad: 1 }];
+  const productos = [producto('a', 10000), producto('b', 5000)];
+  const mp = pricing.calcularTotal(carrito, productos, tienda(ACUMULA), 'mercadopago', 0);
+  assert.deepEqual(mp.descuentos, []);
+  assert.equal(mp.total, 15000);
+  const tr = pricing.calcularTotal(carrito, productos, tienda(ACUMULA), 'transferencia', 0);
+  assert.equal(tr.descuentos.length, 1);
+  assert.equal(tr.total, 12000);
+});
+
+test('5% por cantidad · carrito mixto: solo sobre el producto que va de a 2', () => {
+  const carrito = [{ slug: 'a', cantidad: 2 }, { slug: 'b', cantidad: 1 }];
+  const productos = [producto('a', 10000), producto('b', 5000)];
+  const mp = pricing.calcularTotal(carrito, productos, tienda(ACUMULA), 'mercadopago', 0);
+  assert.equal(mp.total, 24000); // 25.000 − 5% de 20.000
+  const tr = pricing.calcularTotal(carrito, productos, tienda(ACUMULA), 'transferencia', 0);
+  assert.deepEqual(tr.descuentos.map((d) => d.monto), [1000, 4800]);
+  assert.equal(tr.total, 19200);
 });
 
 test('calcularTotal · el mismo producto en dos tonos cuenta para el 5% por cantidad', () => {

@@ -671,3 +671,8 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 | Unit tests | ✅ 148/148 |
 | e2e de compra (transferencia y Mercado Pago simulado) | ✅ incluye kit gratis a sucursal y costo que cambia antes de confirmar |
 | `verify.sh` | ❌ los mismos de `main`: 3 por "3 cuotas" con MP apagado (choque aceptado) y LCP mobile de la home 2,71 s |
+
+## 5% solo en productos iguales y menú por categorías (2027-01-01)
+- Soledad (30-12-2026): el 5% es por llevar 2 o más unidades **del mismo producto**; antes contaba el total de unidades del carrito. `lib/pricing.ts` lo calcula solo sobre los productos que llegan al mínimo; carrito, mensaje de WhatsApp, function de pedidos y Mercado Pago usan ese mismo cálculo. Dos tonos del mismo producto cuentan como iguales.
+- Menú mobile (home y resto del sitio): facial, corporal, kits y regalos, accesorios, con link a su grupo en `/productos/`. Debajo, en chico, los links que ya estaban.
+- `verify.sh`: 3 FAIL, los mismos que se aceptaron con el diseño de Coti (la barra dice «3 cuotas» con Mercado Pago apagado en el build de prueba).

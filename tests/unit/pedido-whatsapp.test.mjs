@@ -93,7 +93,7 @@ test('carrito 3 · acumulables + zona con costo: 5% y después 20% sobre lo desc
   const lineas = r.texto.split('\n');
   assert.ok(lineas.includes('• 3 × Crema Facial Porcelain ($ 18.900 c/u)'));
   assert.ok(lineas.includes('Subtotal de lista: $ 56.700'));
-  assert.ok(lineas.includes('Con transferencia: $ 43.092 (5% por cantidad + 20% off)'));
+  assert.ok(lineas.includes('Con transferencia: $ 43.092 (5% en 2 o más iguales + 20% off)'));
   assert.ok(lineas.includes('Entrega: Resto del país · $ 4.500'));
   assert.ok(lineas.includes('Total con transferencia y envío: $ 47.592'));
   assert.ok(!/cuotas|tarjeta|mercado ?pago/i.test(r.texto));
@@ -114,7 +114,7 @@ test('ejemplo de Soledad · 2 × $23.300 → $35.416, con alias y envío económ
     '• 2 × Serum Multi Active ($ 23.300 c/u)',
     '',
     'Subtotal de lista: $ 46.600',
-    'Con transferencia: $ 35.416 (5% por cantidad + 20% off)',
+    'Con transferencia: $ 35.416 (5% en 2 o más iguales + 20% off)',
     'Entrega: Envío económico · $ 3.500',
     'Total con transferencia y envío: $ 38.916',
     '',

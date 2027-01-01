@@ -691,3 +691,8 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada.
 - También por decisión de Coti: afuera «Mi cuenta» (no hacía nada) y, en la home, «Ver más rutinas» y «Ver más preguntas» (llevaban a la misma sección).
 - Ícono de la pestaña y del celular con la imagen de Coti («n.» marrón sobre rosa): `app/favicon.ico`, `app/icon.png` y `app/apple-icon.png`.
+
+## Cortina de carga también en Productos (2027-01-01)
+- Pedido de Fede: entrar a Productos no mostraba la cortina rosa con el logo que sí muestran Rutinas, Ingredientes y FAQs. Ahora usa la misma (mismos estilos y tiempos de Coti), también al entrar por categoría (`lib/cortina-productos.ts`).
+- Solo al navegar dentro del sitio: quien entra directo desde Google o un link compartido ve el catálogo sin espera.
+- Prueba: `tests/e2e/cortina-productos.spec.ts`, sumada a `verify.sh`.

@@ -1,5 +1,6 @@
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { CORTINA_SALIDA } from '@/lib/cortina-productos';
 import '../globals.css';
 
 // Catálogo, fichas, carrito, pedido y legales: header y pie del sitio + estilos Tailwind.
@@ -10,6 +11,7 @@ export default function SitioLayout({ children }: { children: React.ReactNode })
       <Header />
       <main id="main">{children}</main>
       <Footer />
+      <script dangerouslySetInnerHTML={{ __html: CORTINA_SALIDA }} />
     </>
   );
 }

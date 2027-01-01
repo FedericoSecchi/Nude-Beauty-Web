@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getAjustesTienda, getProductos } from '@/lib/catalogo';
 import { JsonLd } from '@/components/JsonLd';
 import { LOGO_PATHS } from '@/components/Logo';
+import { CORTINA_SALIDA } from '@/lib/cortina-productos';
 import { itemListJsonLd } from '@/lib/jsonld';
 import { precioConTransferencia } from '@/lib/pricing';
 import { site } from '@/lib/site';
@@ -168,7 +169,7 @@ export default function HomePage() {
       <script dangerouslySetInnerHTML={{ __html: leer('inicio.js') }} />
       <JsonLd data={itemListJsonLd(catalogo.filter((p) => EN_HOME.includes(p.slug)))} />
       <div dangerouslySetInnerHTML={{ __html: cuerpo }} />
-      <script dangerouslySetInnerHTML={{ __html: datos + leer('sistemas.js') + script + contador }} />
+      <script dangerouslySetInnerHTML={{ __html: datos + leer('sistemas.js') + script + contador + CORTINA_SALIDA }} />
     </>
   );
 }

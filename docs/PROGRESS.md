@@ -687,6 +687,7 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - La home no muestra la vincha: sin cambios ahí. Soledad confirmó que cada compra trae 1 vincha (la foto muestra dos): la ficha dice «Incluye 1 vincha.».
 - `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home, 2,62 s); el resto en verde.
 
-## Lupa afuera e ícono del sitio (2027-01-01)
-- Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada. «Mi cuenta» queda como estaba.
+## Lupa, «Mi cuenta» y botones repetidos afuera, e ícono del sitio (2027-01-01)
+- Pedido de Coti: se sacó la lupa del encabezado (home en `coti/cuerpo.html`, resto en `components/Header.tsx`). No hacía nada.
+- También por decisión de Coti: afuera «Mi cuenta» (no hacía nada) y, en la home, «Ver más rutinas» y «Ver más preguntas» (llevaban a la misma sección).
 - Ícono de la pestaña y del celular con la imagen de Coti («n.» marrón sobre rosa): `app/favicon.ico`, `app/icon.png` y `app/apple-icon.png`.

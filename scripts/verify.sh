@@ -482,7 +482,7 @@ if [ -f playwright.config.ts ] || [ -f playwright.config.js ]; then
         kill $pid3 >/dev/null 2>&1 || true
         # Hero de la home visible sin scroll en 390×844 y 1366×850.
         E2E_BASE_URL="http://127.0.0.1:4123" \
-          npx playwright test tests/e2e/home-hero.spec.ts --project=desktop || rc=$?
+          npx playwright test tests/e2e/home-hero.spec.ts tests/e2e/home-sin-js.spec.ts --project=desktop || rc=$?
         # Cortina al entrar a Productos, igual que la de las secciones de la home.
         E2E_BASE_URL="http://127.0.0.1:4123" \
           npx playwright test tests/e2e/cortina-productos.spec.ts || rc=$?

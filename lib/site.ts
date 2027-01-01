@@ -7,9 +7,9 @@ export const site = {
   shortName: 'NUDE',
   tagline: 'Cosmética natural hecha a mano, con envíos a todo el país',
   description:
-    'Cosmética natural y clean hecha a mano en pequeños lotes. Fórmulas con activos nombrados: niacinamida al 5%, bakuchiol, ácido hialurónico, péptidos. ' +
+    'Cosmética natural y skincare clean, hecha a mano en pequeños lotes. ' +
     (mpHabilitado
-      ? '20% off por transferencia, 3 cuotas sin interés con Mercado Pago y envíos a todo el país.'
+      ? '20% off por transferencia, 3 cuotas sin interés y envíos a todo el país.'
       : '20% off por transferencia y envíos a todo el país.'),
   url: 'https://nudecosmetica.com',
   // Foto de la vista previa al compartir el link (WhatsApp, Instagram). Las fichas usan la de su producto.

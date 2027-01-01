@@ -28,7 +28,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} — ${site.tagline}`,
-    template: `%s · ${site.name}`,
+    // Corto a propósito: con el nombre completo Google cortaba los títulos de las fichas.
+    template: `%s · ${site.shortName}`,
   },
   description: site.description,
   openGraph: {

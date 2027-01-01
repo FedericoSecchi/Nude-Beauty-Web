@@ -4,7 +4,6 @@ import { getProductos } from '@/lib/catalogo';
 import { absolute, urls } from '@/lib/urls';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const estaticas = [
     { url: absolute(urls.home), priority: 1 },
     { url: absolute(urls.productos), priority: 0.9 },
@@ -21,7 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: it.url,
     changeFrequency: 'weekly',
     priority: it.priority,
-    lastModified: now,
   }));
 }
 

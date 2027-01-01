@@ -169,6 +169,8 @@ html:has(.home) .hdr-bar {
 .menu-panel a,.menu-panel a:hover{text-decoration:none}
 .menu-panel .menu-l a{display:inline-block;padding:4px 0;font-size:clamp(40px,12.5vw,64px);font-weight:200;line-height:1.12;color:#2F2824}
 .menu-panel .menu-l a:hover,.menu-panel .menu-l a:focus-visible,.menu-panel .menu-l a:active{font-style:italic;color:#9E5A47}
+.menu-panel .menu-s{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:28px}
+.menu-panel .menu-s a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#2F2824}
 html:has(.menu-movil[open]){overflow:hidden}
 .hdr-glass:has(.menu-movil[open]){background:#F5F1EC;border-color:transparent;box-shadow:none}
 

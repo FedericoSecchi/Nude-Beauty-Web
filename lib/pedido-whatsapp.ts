@@ -60,10 +60,13 @@ export function armarPedidoWhatsapp(
   const t = calcularTotal(items, productos, tienda, 'transferencia', entrega.costo);
   const conTransferencia = t.subtotal - t.descuentos.reduce((s, d) => s + d.monto, 0);
 
-  // «(20% off)» o, si acumula con el de cantidad, «(5% por cantidad + 20% off)»: en el orden en que
+  // «(20% off)» o, si acumula con el de cantidad, «(5% en 2 o más iguales + 20% off)»: en el orden en que
   // se aplican.
   const etiquetas = [`${porcentaje(tienda.descuentoTransferencia)} off`];
-  if (t.descuentos.length > 1) etiquetas.unshift(`${porcentaje(tienda.descuentoCantidad.porcentaje)} por cantidad`);
+  const dq = tienda.descuentoCantidad;
+  if (t.descuentos.length > 1) {
+    etiquetas.unshift(`${porcentaje(dq.porcentaje)} en ${dq.minUnidades} o más iguales`);
+  }
 
   const lineas = [
     'Hola! Quiero hacer este pedido:',

@@ -74,13 +74,19 @@ test('order · forma de Checkout Pro: type online, processing_mode manual, exter
   assert.equal(body.notification_url, undefined, 'las notificaciones van por el panel, no por order');
 });
 
-test('order · 2 productos con MP: 5% por cantidad, sin 20% de transferencia, sin negativos y suma exacta', () => {
+test('order · MP: 5% solo con unidades iguales, sin 20% de transferencia, sin negativos y suma exacta', () => {
   const r = orderDe([
     { slug: 'serum-multi-active', cantidad: 1 },
     { slug: 'crema-facial-porcelain', cantidad: 1 },
   ]);
-  assert.deepEqual(r.t.descuentos.map((d) => d.motivo), ['Descuento por 2 o más unidades (5%)']);
+  assert.deepEqual(r.t.descuentos, [], 'dos productos distintos no llevan el 5%');
   chequear(r);
+  const mixto = orderDe([
+    { slug: 'serum-multi-active', cantidad: 2 },
+    { slug: 'crema-facial-porcelain', cantidad: 1 },
+  ]);
+  assert.deepEqual(mixto.t.descuentos.map((d) => d.motivo), ['Descuento por 2 o más unidades iguales (5%)']);
+  chequear(mixto);
   // 2 serums con MP = $44.270 (lista $46.600 − 5%), el ejemplo de PROGRESS.
   const dos = orderDe([{ slug: 'serum-multi-active', cantidad: 2 }]);
   assert.equal(dos.t.total, 44270);

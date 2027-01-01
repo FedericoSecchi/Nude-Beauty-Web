@@ -97,7 +97,7 @@ El **WhatsApp** de esta pantalla es el de los botones de consulta de la web.
 
 ### Descuentos
 
-Se suman en este orden: primero 5% por 2 o más unidades y después 20% por transferencia, sobre el precio ya descontado. Ejemplo: 2 serums de $23.300 = $46.600 → $44.270 → **$35.416**. Con Mercado Pago, solo el 5%. Si querés cambiar los porcentajes, pedínoslo.
+Se suman en este orden: primero 5% en los productos que se llevan de a 2 o más iguales (los distintos no suman) y después 20% por transferencia, sobre el precio ya descontado. Ejemplo: 2 serums de $23.300 = $46.600 → $44.270 → **$35.416**. Con Mercado Pago, solo el 5%. Si querés cambiar los porcentajes, pedínoslo.
 
 ## ¿Algo no salió?
 

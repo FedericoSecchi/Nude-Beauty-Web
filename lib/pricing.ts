@@ -93,6 +93,17 @@ export function calcularLineas(
   return lineas;
 }
 
+// El descuento por cantidad es por producto (Soledad, 30-12-2026): cuenta solo para los productos de los
+// que se llevan `minUnidades` o más iguales, y se calcula sobre esos, no sobre todo el carrito. Dos tonos
+// del mismo producto son el mismo producto (mismo slug).
+function subtotalConCantidad(lineas: LineaCalculada[], minUnidades: number): number {
+  const unidades = new Map<string, number>();
+  for (const l of lineas) unidades.set(l.slug, (unidades.get(l.slug) ?? 0) + l.cantidad);
+  return lineas
+    .filter((l) => (unidades.get(l.slug) ?? 0) >= minUnidades)
+    .reduce((s, l) => s + l.subtotal, 0);
+}
+
 // Orden de los descuentos (Soledad, 27-10-2026): primero el de cantidad sobre el precio de lista y
 // después el de transferencia sobre el precio ya descontado. 2 × $23.300 = $46.600 → −5% = $44.270 →
 // −20% = $35.416. Con Mercado Pago, solo el de cantidad. Si no acumulan, el de transferencia
@@ -103,18 +114,18 @@ export function calcularDescuentos(
   medio: MedioPago,
 ): { descuentos: DescuentoAplicado[]; subtotalConDescuentos: number } {
   const subtotal = lineas.reduce((s, l) => s + l.subtotal, 0);
-  const cantidadTotal = lineas.reduce((s, l) => s + l.cantidad, 0);
   const descuentos: DescuentoAplicado[] = [];
 
   const dq = tienda.descuentoCantidad;
-  const aplicaCantidad = cantidadTotal >= dq.minUnidades && dq.porcentaje > 0;
+  const subtotalIguales = subtotalConCantidad(lineas, dq.minUnidades);
+  const aplicaCantidad = subtotalIguales > 0 && dq.porcentaje > 0;
   const transferencia = medio === 'transferencia' && tienda.descuentoTransferencia > 0;
   let base = subtotal;
 
   if (aplicaCantidad && (!transferencia || tienda.descuentosAcumulables)) {
-    const monto = round0(subtotal * dq.porcentaje);
+    const monto = round0(subtotalIguales * dq.porcentaje);
     descuentos.push({
-      motivo: `Descuento por ${dq.minUnidades} o más unidades (${porcentaje(dq.porcentaje)})`,
+      motivo: `Descuento por ${dq.minUnidades} o más unidades iguales (${porcentaje(dq.porcentaje)})`,
       monto,
     });
     base = subtotal - monto;

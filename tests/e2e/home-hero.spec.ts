@@ -86,10 +86,30 @@ test('menú mobile · abre a pantalla completa y navega (home y resto del sitio)
   await expect(menu).toBeHidden();
   await expect(page.locator('#activos')).toBeInViewport({ timeout: 8000 });
 
+  // Categorías: las mismas de la home, y cada una lleva a su grupo del catálogo.
+  const categorias = [['facial', 'face'], ['corporal', 'body'], ['kits y regalos', 'sets'], ['accesorios', 'accesorios']];
+  const titulo = (id: string) => page.locator(`#${id} h2`);
+  for (const [nombre, id] of categorias) {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+    await menu.getByRole('link', { name: nombre, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/productos/?#${id}$`));
+    await expect(titulo(id)).toBeInViewport();
+  }
+
   await page.goto('/productos/');
   await page.locator('.menu-movil summary').click();
   const panel = page.locator('.menu-panel');
   await expect(panel).toBeVisible();
+  await panel.getByRole('link', { name: 'corporal', exact: true }).click();
+  await expect(panel).toBeHidden();
+  // El título queda debajo del header fijo, no tapado.
+  await expect.poll(async () => {
+    const h = await page.locator('#hdr').boundingBox();
+    const t = await titulo('body').boundingBox();
+    return !!h && !!t && t.y >= h.y + h.height && t.y < 400;
+  }).toBe(true);
+  await page.locator('.menu-movil summary').click();
   await panel.getByRole('link', { name: 'rutinas' }).click();
   await expect(page).toHaveURL(/\/#rutina$/);
 });

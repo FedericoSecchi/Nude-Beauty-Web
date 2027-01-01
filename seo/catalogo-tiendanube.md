@@ -13,7 +13,7 @@
 
 ## Datos confirmados por Soledad (Soledad, WhatsApp 27-10-2026)
 - Alias: NUDE.CLEAN.CARE · Titular: María Soledad Tarantelli · CBU: no lo pasó.
-- Descuentos acumulables: 5% por 2 o más unidades sobre la lista y después 20% por transferencia sobre el precio ya descontado (2 × $23.300 → $44.270 → $35.416). Con Mercado Pago, solo el 5%.
+- Descuentos acumulables: 5% por 2 o más unidades iguales, solo sobre ese producto (Soledad, 30-12-2026), sobre la lista y después 20% por transferencia sobre el precio ya descontado (2 × $23.300 → $44.270 → $35.416). Con Mercado Pago, solo el 5%.
 - 3 cuotas sin interés por Mercado Pago (solo cuando MP esté habilitado en la web).
 - DNI opcional en el carrito.
 - Envío económico (Unquillo, Mendiolaza, Villa Allende y zona Norte de Córdoba): $3.500, sin plazo informado. Resto de Córdoba y resto del país: a coordinar por WhatsApp (depende del tamaño del paquete y el destino). Retiro gratis en Mendiolaza, lunes a viernes de 9 a 18 h (la dirección exacta no va en este repo).

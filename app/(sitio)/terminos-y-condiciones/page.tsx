@@ -50,7 +50,8 @@ export default function TerminosPage() {
         con independencia de lo que muestre tu navegador.
       </p>
       <p className="text-ink/80 mt-3">
-        Comprando {dq.minUnidades} o más unidades tenés {pct(dq.porcentaje)} off sobre el precio de lista.
+        Comprando {dq.minUnidades} o más unidades del mismo producto tenés {pct(dq.porcentaje)} off sobre el
+        precio de lista de ese producto. Los productos distintos no suman para este descuento.
         Pagando con transferencia tenés {pct(tienda.descuentoTransferencia)} off
         {tienda.descuentosAcumulables
           ? `: si además aplica el ${pct(dq.porcentaje)}, el ${pct(tienda.descuentoTransferencia)} se calcula sobre el precio ya descontado.`

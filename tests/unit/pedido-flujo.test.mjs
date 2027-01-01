@@ -68,7 +68,7 @@ test('sin webhook: pedido-whatsapp con retiro trae la dirección exacta y el ali
   const body = await res.json();
   assert.equal(body.totalTransferencia, 35416);
   const lineas = body.texto.split('\n');
-  assert.ok(lineas.includes('Con transferencia: $ 35.416 (5% por cantidad + 20% off)'));
+  assert.ok(lineas.includes('Con transferencia: $ 35.416 (5% en 2 o más iguales + 20% off)'));
   assert.ok(lineas.includes('Entrega: Retiro en Mendiolaza · gratis'));
   assert.ok(lineas.includes(`Dirección de retiro: ${DIRECCION}`));
   assert.ok(lineas.includes('Alias para transferir: NUDE.CLEAN.CARE (María Soledad Tarantelli)'));

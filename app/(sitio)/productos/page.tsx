@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getProductos, getProductosPorCategoria } from '@/lib/catalogo';
 import { JsonLd } from '@/components/JsonLd';
+import { Logo } from '@/components/Logo';
 import { ProductCard } from '@/components/ProductCard';
+import { CORTINA_LLEGADA } from '@/lib/cortina-productos';
 import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/jsonld';
 import { urls } from '@/lib/urls';
 import { CategoryFilter } from './CategoryFilter';
@@ -34,6 +36,10 @@ export default function ProductosPage() {
 
   return (
     <>
+      <div className="jump" id="jump" aria-hidden="true">
+        <Logo />
+      </div>
+      <script dangerouslySetInnerHTML={{ __html: CORTINA_LLEGADA }} />
       <JsonLd
         data={[
           breadcrumbJsonLd([

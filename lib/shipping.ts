@@ -32,7 +32,7 @@ export class ShippingError extends Error {
   }
 }
 
-export const NOMBRE_RETIRO = 'Retiro en Mendiolaza';
+export const NOMBRE_RETIRO = 'Retiro en Mendiolaza Golf';
 
 // La dirección exacta no se muestra nunca en la web, ni después de comprar (Soledad, 2027-01-01).
 export const ACLARACION_RETIRO = 'Después de comprar, coordinás la dirección y el día con Soledad por WhatsApp.';

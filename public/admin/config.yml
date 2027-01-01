@@ -185,12 +185,12 @@ collections:
                   - { name: provincias, label: Provincias, widget: list, required: false, field: { name: provincia, label: Provincia, widget: string } }
                   - { name: codigosPostales, label: Códigos postales, widget: list, required: false, field: { name: cp, label: Código postal, widget: string } }
           - name: retiro
-            label: Retiro en Mendiolaza
+            label: Retiro en Mendiolaza Golf
             widget: object
             collapsed: false
             fields:
               - { name: habilitado, label: ¿Se puede retirar?, widget: boolean, default: false }
-              - { name: direccionTexto, label: Días y horario (se ve en la web), hint: "Ejemplo: Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h. No pongas la dirección acá: esto lo ve cualquiera.", widget: string, required: false }
+              - { name: direccionTexto, label: Días y horario (se ve en la web), hint: "Ejemplo: Retiro gratis en Mendiolaza Golf, de lunes a viernes de 9 a 18 h. No pongas la dirección acá: esto lo ve cualquiera.", widget: string, required: false }
               - { name: costo, label: Costo (0 si es gratis), widget: number, value_type: int, min: 0, required: false }
           - name: caja
             label: Caja de envío

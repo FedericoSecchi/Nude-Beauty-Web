@@ -123,6 +123,14 @@ test('MP · carrito → pagar → checkout_url → webhook processed → /pedido
   await page.locator('#ok').click();
   await page.waitForURL(new RegExp(`/pedido/\\?id=${pedidoId}$`));
   await expect(page.getByRole('heading', { name: '¡Pedido pagado!' })).toBeVisible();
+  // Retiro: un solo botón de WhatsApp, a la vista sin scrollear, y el carrito ya vacío.
+  const coordinar = page.getByRole('link', { name: 'Coordinar el retiro por WhatsApp' });
+  await expect(coordinar).toHaveCount(1);
+  await expect(coordinar).toBeInViewport({ ratio: 1 });
+  expect(new URL((await coordinar.getAttribute('href')) ?? '').searchParams.get('text')).toContain(pedidoId);
+  await expect(page.getByText('Te escribimos por WhatsApp')).toHaveCount(0);
+  await page.goto('/carrito/');
+  await expect(page.getByText('Serum Multi-Active')).toHaveCount(0);
   expect(mp.avisosOk).toHaveLength(1);
   expect(mp.avisosOk[0]).toMatchObject({ tipo: 'pedido_pagado', estado: 'pagado' });
 });

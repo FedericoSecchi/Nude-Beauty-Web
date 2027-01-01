@@ -69,7 +69,7 @@ test('sin webhook: pedido-whatsapp con retiro trae el alias y nunca la direcció
   assert.equal(body.totalTransferencia, 35416);
   const lineas = body.texto.split('\n');
   assert.ok(lineas.includes('Con transferencia: $ 35.416 (5% en 2 o más iguales + 20% off)'));
-  assert.ok(lineas.includes('Entrega: Retiro en Mendiolaza · gratis'));
+  assert.ok(lineas.includes('Entrega: Retiro en Mendiolaza Golf · gratis'));
   assert.ok(!JSON.stringify(body).includes(DIRECCION));
   assert.ok(lineas.includes('Alias para transferir: NUDE.CLEAN.CARE (María Soledad Tarantelli)'));
   assert.ok(body.url.startsWith('https://wa.me/5493517033348?text='));
@@ -129,7 +129,7 @@ test('con webhook: retiro por transferencia → total $35.416, aviso con direcci
   assert.equal(pub.titular, 'María Soledad Tarantelli');
   assert.equal(pub.cbu, null);
   assert.equal(pub.total, 35416);
-  assert.deepEqual(pub.entrega, { modo: 'retiro', zona: 'Retiro en Mendiolaza' });
+  assert.deepEqual(pub.entrega, { modo: 'retiro', zona: 'Retiro en Mendiolaza Golf' });
   assert.ok(!JSON.stringify(pub).includes(DIRECCION), 'la dirección no sale en /pedido/');
   assert.ok(!('comprador' in pub), 'sin datos personales');
 });

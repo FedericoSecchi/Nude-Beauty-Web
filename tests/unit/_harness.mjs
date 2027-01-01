@@ -222,7 +222,7 @@ export function pedidoFixture(over = {}) {
     actualizado: '2026-10-26T12:00:00.000Z',
     source: 'web',
     comprador: { nombre: 'Clienta Prueba', email: 'prueba@example.com', telefono: '000' },
-    entrega: { modo: 'retiro', zona: 'Retiro en Mendiolaza' },
+    entrega: { modo: 'retiro', zona: 'Retiro en Mendiolaza Golf' },
     items: [{ slug: 'serum-multi-active', nombre: 'Serum Multi Active', cantidad: 1, precioUnitario: 23300 }],
     subtotal: 23300,
     descuentos: [],

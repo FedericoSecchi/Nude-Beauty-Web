@@ -148,7 +148,7 @@ test('envíos reales: envío económico $3.500 con aclaración, resto a coordina
   assert.deepEqual([cba.nombre, pais.nombre], ['Resto de Córdoba', 'Resto del país']);
   assert.deepEqual(envios.retiro, {
     habilitado: true,
-    direccionTexto: 'Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h',
+    direccionTexto: 'Retiro gratis en Mendiolaza Golf, de lunes a viernes de 9 a 18 h',
     costo: 0,
   });
 });

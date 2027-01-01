@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { urls } from '@/lib/urls';
 import { formatARS } from '@/lib/format';
 import { waLink, waMessages } from '@/lib/whatsapp';
@@ -98,7 +97,7 @@ export function PedidoCliente() {
         <h1 className="font-heading text-3xl mb-4">Tu pedido</h1>
         <p className="text-ink/80">
           No encontré un número de pedido en la URL. ¿Querés{' '}
-          <Link href={urls.productos} className="link-ghost">mirar los productos</Link>?
+          <a href={urls.productos} className="link-ghost">mirar los productos</a>?
         </p>
       </div>
     );

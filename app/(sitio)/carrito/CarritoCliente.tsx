@@ -201,9 +201,9 @@ export function CarritoCliente({ productos, tienda, envios, textoMp }: Props) {
     return (
       <div>
         <p className="text-ink/80">Tu carrito está vacío por ahora.</p>
-        <Link href={urls.productos} className="btn-primary mt-5">
+        <a href={urls.productos} className="btn-primary mt-5">
           Mirá los productos
-        </Link>
+        </a>
       </div>
     );
   }

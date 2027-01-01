@@ -483,6 +483,9 @@ if [ -f playwright.config.ts ] || [ -f playwright.config.js ]; then
         # Hero de la home visible sin scroll en 390×844 y 1366×850.
         E2E_BASE_URL="http://127.0.0.1:4123" \
           npx playwright test tests/e2e/home-hero.spec.ts --project=desktop || rc=$?
+        # Cortina al entrar a Productos, igual que la de las secciones de la home.
+        E2E_BASE_URL="http://127.0.0.1:4123" \
+          npx playwright test tests/e2e/cortina-productos.spec.ts || rc=$?
         # CTA mobile en 360×740 (14 fichas con stock + 14 sin stock + barra fija).
         E2E_BASE_URL="http://127.0.0.1:4123" E2E_SINSTOCK_URL="http://127.0.0.1:4124" \
           npx playwright test tests/e2e/ficha-mobile.spec.ts --project=mobile || rc=$?

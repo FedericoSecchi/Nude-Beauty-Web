@@ -12,6 +12,8 @@ export const site = {
       ? '20% off por transferencia, 3 cuotas sin interés con Mercado Pago y envíos a todo el país.'
       : '20% off por transferencia y envíos a todo el país.'),
   url: 'https://nudecosmetica.com',
+  // Foto de la vista previa al compartir el link (WhatsApp, Instagram). Las fichas usan la de su producto.
+  ogImage: { url: '/img/coti/p/nude-bag.jpg', width: 1024, height: 684, alt: 'Productos de NUDE Cosmética Clean' },
   locale: 'es-AR',
   ogLocale: 'es_AR',
   currency: 'ARS',

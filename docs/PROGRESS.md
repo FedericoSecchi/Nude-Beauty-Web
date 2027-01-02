@@ -708,3 +708,9 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Pedido de Soledad: con retiro, `/pedido/` muestra un solo botón grande de WhatsApp en el recuadro principal (pagado, esperando a Mercado Pago, en revisión y transferencia), con el mensaje y el número de pedido escritos. Se fue el recuadro aparte, que se contradecía con «te escribimos por WhatsApp».
 - El retiro dice «Mendiolaza Golf» (nombre confirmado por Soledad) en carrito, pedido, términos y home.
 - Pendiente de decidir: quien paga en Mercado Pago y no vuelve a la web no ve el botón.
+
+## Gloss: el botón avisa que falta elegir el tono (2027-01-02)
+- Aviso de Soledad: en la compra de prueba, «Agregá al carrito» del gloss «no funcionaba». En la web en vivo anda con un tono elegido; sin tono no agregaba y el aviso pasaba desapercibido (su clase de color, `text-destructive`, no existe en Tailwind y salía como texto común).
+- Ahora el título del selector dice «Elegí un tono», el aviso va en terracota y, si tocan sin elegir, el botón (también el de la barra fija) pasa a decir «Elegí un tono».
+- Prueba en `tests/e2e/ficha-mobile.spec.ts`.
+- `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home); el resto en verde.

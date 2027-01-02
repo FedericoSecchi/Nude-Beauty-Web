@@ -8,12 +8,13 @@ interface Props {
   precio: string;
   nombre: string;
   agregado: boolean;
+  textoBoton: string;
   onAgregar: () => void;
 }
 
 // Barra fija abajo, solo en mobile: precio + "Agregá al carrito". La muestra la ficha cuando el CTA
 // principal sale de pantalla, así la compra queda siempre a un toque.
-export function StickyCta({ visible, precio, nombre, agregado, onAgregar }: Props) {
+export function StickyCta({ visible, precio, nombre, agregado, textoBoton, onAgregar }: Props) {
   if (!visible) return null;
 
   return (
@@ -32,7 +33,7 @@ export function StickyCta({ visible, precio, nombre, agregado, onAgregar }: Prop
           </Link>
         ) : (
           <button type="button" onClick={onAgregar} className="btn-primary text-sm">
-            Agregá al carrito
+            {textoBoton}
           </button>
         )}
       </div>

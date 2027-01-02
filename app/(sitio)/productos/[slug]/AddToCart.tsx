@@ -89,12 +89,16 @@ export function AddToCart({ slug, nombre, precio, variantes = [] }: Props) {
     ]);
   };
 
+  // Si tocaron sin elegir tono, el mismo botón lo dice: el aviso de arriba solo pasaba desapercibido y
+  // parecía que el botón no andaba.
+  const textoBoton = faltaTono ? 'Elegí un tono' : 'Agregá al carrito';
+
   return (
     <div>
       {variantes.length > 0 ? (
         <fieldset className="mb-3 md:mb-4">
           <legend className="text-sm font-medium text-charcoal">
-            Tono{variante ? `: ${variante}` : ''}
+            {variante ? `Tono: ${variante}` : 'Elegí un tono'}
           </legend>
           <div className="mt-1.5 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
             {variantes.map((t) => (
@@ -118,7 +122,7 @@ export function AddToCart({ slug, nombre, precio, variantes = [] }: Props) {
             ))}
           </div>
           {faltaTono ? (
-            <p role="alert" className="mt-2 text-sm text-destructive">
+            <p role="alert" className="mt-2 text-sm font-medium text-terra-ink">
               Elegí un tono para agregarlo al carrito.
             </p>
           ) : null}
@@ -130,7 +134,7 @@ export function AddToCart({ slug, nombre, precio, variantes = [] }: Props) {
         </label>
         <CantidadInput id="cantidad" valor={cantidad} onCambio={setCantidad} />
         <button type="button" onClick={agregar} className="btn-primary flex-1">
-          Agregá al carrito
+          {textoBoton}
         </button>
       </div>
       {agregado ? (
@@ -143,6 +147,7 @@ export function AddToCart({ slug, nombre, precio, variantes = [] }: Props) {
         precio={formatARS(precio)}
         nombre={nombre}
         agregado={agregado}
+        textoBoton={textoBoton}
         onAgregar={agregar}
       />
     </div>

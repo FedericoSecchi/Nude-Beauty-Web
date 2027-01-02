@@ -82,6 +82,21 @@ test('ficha mobile · gloss: los tonos no ensanchan la página', async ({ page }
   expect(ancho).toBeLessThanOrEqual(VIEWPORT.width);
 });
 
+test('ficha mobile · gloss: sin tono el botón lo pide, con tono agrega', async ({ page }) => {
+  await abrir(page, '/productos/creamy-gloss-blush-2-en-1/');
+  const boton = page.getByTestId('cta-principal').getByRole('button');
+  const carrito = () => page.evaluate(() => localStorage.getItem('nude.carrito.v1'));
+  await boton.click();
+  await expect(boton).toHaveText('Elegí un tono');
+  await expect(page.locator('main').getByRole('alert')).toBeInViewport();
+  expect(await carrito()).toBeNull();
+  await page.locator('label', { hasText: 'Strawberry' }).click();
+  await expect(boton).toHaveText('Agregá al carrito');
+  await boton.click();
+  await expect(page.getByText('Agregado al carrito.')).toBeVisible();
+  expect(JSON.parse((await carrito()) ?? '[]')).toMatchObject([{ variante: 'Strawberry', cantidad: 1 }]);
+});
+
 test('cantidad: borrar el número para escribir otro no cambia ni saca el producto', async ({ page }) => {
   await abrir(page, '/productos/serum-multi-active/');
   const ficha = page.locator('#cantidad');

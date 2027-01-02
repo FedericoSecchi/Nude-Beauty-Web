@@ -51,7 +51,9 @@ export function payloadAviso(r: Registro): Record<string, unknown> {
   }
   return {
     tipo: r.tipo,
-    id: r.id,
+    // El script usa `id` como número de pedido (fila de la planilla y mails): va el corto.
+    id: r.numero ?? r.id,
+    idInterno: r.id,
     creado: r.creado,
     estado: r.estado,
     comprador: r.comprador,

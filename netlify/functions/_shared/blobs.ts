@@ -13,7 +13,7 @@ export function entornoDe(ctx?: Pick<Context, 'deploy'> | null): Entorno {
 }
 
 export function nombreStore(
-  base: 'pedidos' | 'arrepentimientos',
+  base: 'pedidos' | 'arrepentimientos' | 'numeros',
   entorno: Entorno,
   e2e = false,
 ): string {
@@ -29,7 +29,12 @@ export function storeArrepentimientos(entorno: Entorno, e2e = false) {
   return getStore({ name: nombreStore('arrepentimientos', entorno, e2e), consistency: 'strong' });
 }
 
-type Store = ReturnType<typeof getStore>;
+/** Contador de números de pedido (ver _shared/ids.ts). */
+export function storeNumeros(entorno: Entorno, e2e = false) {
+  return getStore({ name: nombreStore('numeros', entorno, e2e), consistency: 'strong' });
+}
+
+export type Store = ReturnType<typeof getStore>;
 
 // Campos de seguimiento del aviso a la planilla (ver _shared/avisos.ts).
 export interface SeguimientoAviso {
@@ -52,7 +57,10 @@ export type EstadoPedido =
   | 'reembolsado';
 
 export interface PedidoGuardado extends SeguimientoAviso {
+  /** Interno: clave del store, link de /pedido/ y referencia en MP. */
   id: string;
+  /** El que se muestra («1001»). Los pedidos anteriores al 2027-01-02 no lo tienen. */
+  numero?: string;
   tipo: 'pedido_pagado' | 'pedido_transferencia' | 'pedido_revisar';
   estado: EstadoPedido;
   creado: string;

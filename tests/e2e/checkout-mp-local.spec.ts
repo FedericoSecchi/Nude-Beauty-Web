@@ -127,12 +127,13 @@ test('MP · carrito → pagar → checkout_url → webhook processed → /pedido
   const coordinar = page.getByRole('link', { name: 'Coordinar el retiro por WhatsApp' });
   await expect(coordinar).toHaveCount(1);
   await expect(coordinar).toBeInViewport({ ratio: 1 });
-  expect(new URL((await coordinar.getAttribute('href')) ?? '').searchParams.get('text')).toContain(pedidoId);
+  expect(new URL((await coordinar.getAttribute('href')) ?? '').searchParams.get('text')).toMatch(/pedido \d{4} con retiro/);
+  await expect(page.getByRole('heading', { name: /^Pedido \d{4}$/ })).toBeVisible();
   await expect(page.getByText('Te escribimos por WhatsApp')).toHaveCount(0);
   await page.goto('/carrito/');
   await expect(page.getByText('Serum Multi-Active')).toHaveCount(0);
   expect(mp.avisosOk).toHaveLength(1);
-  expect(mp.avisosOk[0]).toMatchObject({ tipo: 'pedido_pagado', estado: 'pagado' });
+  expect(mp.avisosOk[0]).toMatchObject({ tipo: 'pedido_pagado', estado: 'pagado', id: pedidoId.split('-')[1], idInterno: pedidoId });
 });
 
 test('MP · pago rechazado (order failed) → /pedido/ «cancelado» y sin aviso', async ({ page }) => {

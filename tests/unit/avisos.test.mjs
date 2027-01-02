@@ -250,3 +250,23 @@ test('stores · un pedido de deploy preview no cae en el store de producción', 
   assert.equal(blobs('pedidos-preview').get(ID).estado, 'pagado');
   assert.equal(blobs('pedidos').size, 0);
 });
+
+test('número corto: la planilla recibe el mismo que ve la clienta, y solo no abre el pedido', async () => {
+  const estado = (await bundle('netlify/functions/estado-pedido.ts')).default;
+  const ver = (id) => estado(new Request(`https://nudecosmetica.com/.netlify/functions/estado-pedido?id=${id}`), ctx());
+  const f = fakeFetch();
+  f.orders[OID] = orderPagada();
+  putBlob('pedidos', ID, pedidoFixture({ numero: '1001' }));
+  await webhook(webhookRequest(OID, SECRET), ctx());
+  assert.equal(f.avisosOk[0].id, '1001');
+  assert.equal(f.avisosOk[0].idInterno, ID);
+  assert.equal((await (await ver(ID)).json()).numero, '1001');
+  assert.equal((await ver('1001')).status, 404);
+
+  // Pedido anterior al número corto: todo sigue con su id.
+  resetBlobs();
+  putBlob('pedidos', ID, pedidoFixture());
+  await webhook(webhookRequest(OID, SECRET), ctx());
+  assert.equal(f.avisosOk[1].id, ID);
+  assert.equal((await (await ver(ID)).json()).numero, ID);
+});

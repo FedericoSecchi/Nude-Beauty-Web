@@ -12,6 +12,8 @@ const mpHabilitado = process.env.NEXT_PUBLIC_MP_HABILITADO === '1';
 
 interface PedidoPublico {
   id: string;
+  /** El número que se muestra. */
+  numero?: string;
   estado: string;
   medio: 'mercadopago' | 'transferencia';
   items: { slug: string; nombre: string; cantidad: number; precioUnitario: number; variante?: string }[];
@@ -47,11 +49,11 @@ function marcarContado(id: string) {
 
 // Con retiro, el paso que sigue a la compra es escribirle a Soledad: un botón a todo el ancho en el
 // recuadro principal, no un link (Soledad, 2027-01-01: «hay gente grande que no lo va a ver»).
-function BotonRetiro({ id }: { id: string }) {
+function BotonRetiro({ numero }: { numero: string }) {
   return (
     <a
       data-wa-ubicacion="pedido_retiro"
-      href={waLink(waMessages.retiro(id))}
+      href={waLink(waMessages.retiro(numero))}
       target="_blank"
       rel="noopener noreferrer"
       className="btn-primary mt-5 w-full py-3 text-center sm:w-auto"
@@ -136,10 +138,11 @@ export function PedidoCliente() {
   }
 
   const esRetiro = estado.entrega.modo === 'retiro';
+  const numero = estado.numero ?? estado.id;
 
   return (
     <article>
-      <h1 className="font-heading text-3xl mb-2">Pedido {estado.id}</h1>
+      <h1 className="font-heading text-3xl mb-2">Pedido {numero}</h1>
       <p className="text-sm text-muted-ink mb-6">
         Creado el {new Date(estado.creado).toLocaleString('es-AR')} · Entrega:{' '}
         {estado.entrega.modo === 'retiro' ? 'Retiro' : estado.entrega.zona}
@@ -187,7 +190,7 @@ export function PedidoCliente() {
           ) : null}
           <a
             data-wa-ubicacion="pedido_transferencia"
-            href={waLink(esRetiro ? waMessages.transferenciaRetiro(estado.id) : waMessages.transferencia(estado.id))}
+            href={waLink(esRetiro ? waMessages.transferenciaRetiro(numero) : waMessages.transferencia(numero))}
             target="_blank"
             rel="noopener noreferrer"
             className={esRetiro ? 'btn-primary mt-5 w-full py-3 text-center sm:w-auto' : 'btn-primary mt-5'}
@@ -205,7 +208,7 @@ export function PedidoCliente() {
               ? 'Falta un solo paso: tocá el botón y escribile a Soledad. Te pasa la dirección en Mendiolaza Golf y coordinan el día.'
               : 'Recibimos el pago. Te escribimos por WhatsApp para coordinar la entrega.'}
           </p>
-          {esRetiro ? <BotonRetiro id={estado.id} /> : null}
+          {esRetiro ? <BotonRetiro numero={numero} /> : null}
         </section>
       ) : null}
 
@@ -216,7 +219,7 @@ export function PedidoCliente() {
             Mercado Pago nos avisó del pago, pero el monto no coincide con el pedido. Lo revisamos y
             te escribimos por WhatsApp. Si querés, escribinos con el número de pedido.
           </p>
-          {esRetiro ? <BotonRetiro id={estado.id} /> : null}
+          {esRetiro ? <BotonRetiro numero={numero} /> : null}
         </section>
       ) : null}
 
@@ -227,7 +230,7 @@ export function PedidoCliente() {
             Si cerraste el pago, puede tardar unos segundos en impactar. Recargá la página en un minuto.
             {esRetiro ? ' Si ya pagaste, podés escribirle a Soledad para coordinar el retiro.' : null}
           </p>
-          {esRetiro ? <BotonRetiro id={estado.id} /> : null}
+          {esRetiro ? <BotonRetiro numero={numero} /> : null}
         </section>
       ) : null}
 

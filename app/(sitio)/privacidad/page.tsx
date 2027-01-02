@@ -60,7 +60,7 @@ export default function PrivacidadPage() {
       <p className="text-ink/80">
         Compartimos tus datos solo con quienes hacen falta para que el pedido llegue a tu casa:
         {mpHabilitado ? ' Mercado Pago (procesamiento de pago),' : ''}
-        {modoWhatsapp ? ' WhatsApp (el canal por el que nos mandás el pedido),' : ' Google (la planilla y el correo donde recibimos los pedidos),'} la empresa de envíos y, si
+        {modoWhatsapp ? ' WhatsApp (el canal por el que nos mandás el pedido),' : ' Google (la planilla y el correo donde recibimos los pedidos), Resend (el servicio que envía los mails de tu pedido),'} la empresa de envíos y, si
         corresponde, la autoridad fiscal. No vendemos tus datos a terceros.
       </p>
 

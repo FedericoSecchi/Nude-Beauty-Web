@@ -7,14 +7,16 @@ import { bundle, pedidoFixture } from './_harness.mjs';
 
 const CODIGO = readFileSync('apps-script/pedidos.gs', 'utf8');
 let payloadAviso;
+let waMessages;
 test.before(async () => {
   ({ payloadAviso } = await bundle('netlify/functions/_shared/avisos.ts'));
+  ({ waMessages } = await bundle('lib/whatsapp.ts'));
 });
 
-function montar({ titulos = [] } = {}) {
+function montar({ titulos = [], clave = 're_prueba' } = {}) {
   const filas = [[...titulos]];
-  const props = {};
-  const est = { filas, props, mails: [], logs: [], mailFalla: false };
+  const props = clave ? { RESEND_CLAVE: clave } : {};
+  const est = { filas, props, mails: [], gmail: [], logs: [], mailFalla: false, resendFalla: () => false };
   const hoja = {
     getMaxColumns: () => 26,
     getLastRow: () => filas.filter((f) => f.some((v) => v !== '' && v !== undefined)).length,
@@ -47,9 +49,20 @@ function montar({ titulos = [] } = {}) {
       getRemainingDailyQuota: () => 100,
       sendEmail: (m) => {
         if (est.mailFalla) throw new Error('sin cupo');
-        est.mails.push(m);
+        est.gmail.push(m);
       },
     },
+    UrlFetchApp: {
+      fetch: (url, o) => {
+        assert.equal(url, 'https://api.resend.com/emails');
+        assert.equal(o.headers.Authorization, 'Bearer re_prueba');
+        const m = JSON.parse(o.payload);
+        const falla = est.resendFalla(m);
+        if (!falla) est.mails.push({ from: m.from, to: m.to[0], replyTo: m.reply_to, subject: m.subject, body: m.text, htmlBody: m.html });
+        return { getResponseCode: () => (falla ? 403 : 200) };
+      },
+    },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'duenio@example.com' }) },
     Utilities: { getUuid: () => crypto.randomUUID() },
     Logger: { log: (x) => est.logs.push(String(x)) },
     console: { error() {} },
@@ -73,12 +86,13 @@ test('script · preparar crea los títulos y un secreto que no cambia al repetir
   assert.equal(s.props.SECRETO, antes);
 });
 
-test('script · guarda el pedido, manda un mail y un reintento no repite nada', () => {
+test('script · guarda el pedido, manda un mail a Soledad y uno a la clienta, y un reintento no repite nada', () => {
   const s = montar();
   assert.deepEqual(s.post(pagado()), { ok: true });
   assert.deepEqual(s.post(pagado()), { ok: true });
   assert.equal(s.filas.length, 2);
-  assert.equal(s.mails.length, 1);
+  assert.deepEqual(s.mails.map((m) => m.to), ['nudecosmeticaclean@gmail.com', 'prueba@example.com']);
+  assert.equal(s.filas[1][20], 'pedido_pagado, clienta');
   assert.equal(s.mails[0].to, 'nudecosmeticaclean@gmail.com');
   assert.equal(s.mails[0].replyTo, 'prueba@example.com');
   assert.match(s.mails[0].body, /1 × Serum Multi Active · \$ 23\.300 c\/u/);
@@ -99,12 +113,14 @@ test('script · secreto incorrecto o faltante: no guarda ni avisa', () => {
 test('script · si el mail falla responde error; el reintento lo manda sin duplicar la fila', () => {
   const s = montar();
   s.mailFalla = true;
+  s.resendFalla = () => true;
   assert.deepEqual(s.post(pagado()), { ok: false, error: 'interno' });
   assert.equal(s.filas.length, 2, 'el pedido queda anotado igual');
   s.mailFalla = false;
+  s.resendFalla = () => false;
   assert.deepEqual(s.post(pagado()), { ok: true });
   assert.equal(s.filas.length, 2);
-  assert.equal(s.mails.length, 1);
+  assert.equal(s.mails.length, 2);
 });
 
 test('script · de «revisar» a pagado: misma fila, segundo mail y Despachado intacto', () => {
@@ -116,7 +132,7 @@ test('script · de «revisar» a pagado: misma fila, segundo mail y Despachado i
   assert.equal(s.filas.length, 2);
   assert.equal(s.filas[1][3], 'pagado');
   assert.equal(s.filas[1][19], 'sí');
-  assert.equal(s.mails.length, 2);
+  assert.equal(s.mails.length, 3, 'a la clienta recién cuando queda pagado');
 });
 
 test('script · lo que escribe la clienta nunca entra como fórmula ni rompe el mail', () => {
@@ -125,6 +141,7 @@ test('script · lo que escribe la clienta nunca entra como fórmula ni rompe el 
   assert.deepEqual(s.post(pagado({ comprador })), { ok: true });
   assert.equal(s.filas[1][4], '=IMPORTXML("x")');
   assert.equal(s.mails[0].replyTo, undefined);
+  assert.equal(s.mails.length, 1, 'sin un mail válido no se le escribe a nadie más');
 });
 
 test('script · arrepentimiento y transferencia', () => {
@@ -134,9 +151,74 @@ test('script · arrepentimiento y transferencia', () => {
   assert.equal(s.filas[1][18], 'NUDE-9');
   assert.deepEqual(s.post(pagado({ id: 'NUDE-10', tipo: 'pedido_transferencia', estado: 'pendiente_transferencia', pago: { medio: 'transferencia' } })), { ok: true });
   assert.match(s.mails[1].body, /haya entrado la transferencia/);
+  assert.equal(s.mails.length, 2, 'sin pago confirmado no hay mail a la clienta');
   assert.equal(s.filas.length, 3);
 });
 
 test('script · si alguien cambió las columnas, no escribe', () => {
   assert.throws(() => montar({ titulos: ['Fecha', 'Cliente'] }), /La columna 2/);
+});
+
+test('script · mail a la clienta con retiro: botón de WhatsApp igual al de la web y sin la dirección', () => {
+  const s = montar();
+  const d = pagado({ comprador: { nombre: 'Ana <b>x</b>', email: 'ana@example.com', telefono: '1' }, entrega: { modo: 'retiro', zona: 'Retiro', direccionRetiro: 'Calle de Prueba 742' } });
+  s.post(d);
+  const m = s.mails[1];
+  assert.equal(m.to, 'ana@example.com');
+  assert.equal(m.replyTo, 'nudecosmeticaclean@gmail.com');
+  const href = m.htmlBody.match(/href="([^"]+)"/)[1];
+  assert.equal(new URL(href).searchParams.get('text'), waMessages.retiro(d.id));
+  assert.ok(m.body.includes(href));
+  assert.ok(!JSON.stringify(m).includes('Calle de Prueba'));
+  const raro = montar();
+  raro.post(pagado({ comprador: { nombre: '<img/src=x>', email: 'ana@example.com', telefono: '1' } }));
+  assert.ok(!raro.mails[1].htmlBody.includes('<img'));
+});
+
+test('script · mail a la clienta con envío: no habla de retiro', () => {
+  const s = montar();
+  s.post(pagado({ entrega: { modo: 'envio', zona: 'Resto del país' }, envio: 6000 }));
+  assert.ok(!/retiro|Mendiolaza/i.test(s.mails[1].body));
+  assert.match(s.mails[1].body, /Resto del país: \$ 6\.000/);
+});
+
+test('script · si falla solo el mail a la clienta, el aviso a Soledad queda hecho y se anota', () => {
+  const s = montar();
+  s.resendFalla = (m) => m.to[0] === 'prueba@example.com';
+  assert.deepEqual(s.post(pagado()), { ok: true });
+  assert.equal(s.mails.length, 1);
+  assert.equal(s.gmail.length, 0, 'a la clienta nunca se le escribe desde el Gmail personal');
+  assert.equal(s.filas[1][20], 'pedido_pagado, clienta: falló');
+});
+
+test('script · los dos mails salen de pedidos@nudecosmetica.com y ninguno de Gmail', () => {
+  const s = montar();
+  s.post(pagado());
+  assert.deepEqual(s.mails.map((m) => m.from), ['Tienda NUDE <pedidos@nudecosmetica.com>', 'NUDE Cosmética Clean <pedidos@nudecosmetica.com>']);
+  assert.equal(s.gmail.length, 0);
+});
+
+test('script · si Resend falla, el aviso a Soledad sale por Gmail', () => {
+  const s = montar();
+  s.resendFalla = () => true;
+  assert.deepEqual(s.post(pagado()), { ok: true });
+  assert.deepEqual(s.gmail.map((m) => m.to), ['nudecosmeticaclean@gmail.com']);
+  assert.equal(s.filas[1][20], 'pedido_pagado, clienta: falló');
+});
+
+test('script · sin la clave de Resend sigue como antes: solo el aviso a Soledad, por Gmail', () => {
+  const s = montar({ clave: '' });
+  assert.deepEqual(s.post(pagado()), { ok: true });
+  assert.deepEqual(s.gmail.map((m) => m.to), ['nudecosmeticaclean@gmail.com']);
+  assert.equal(s.mails.length, 0);
+  assert.equal(s.filas[1][20], 'pedido_pagado');
+  assert.throws(() => s.g.probarMail(), /RESEND_CLAVE/);
+});
+
+test('script · probarMail le escribe solo a la cuenta dueña del script', () => {
+  const s = montar();
+  s.g.probarMail();
+  assert.deepEqual(s.mails.map((m) => m.to), ['duenio@example.com']);
+  s.resendFalla = () => true;
+  assert.throws(() => s.g.probarMail(), /Resend respondió 403/);
 });

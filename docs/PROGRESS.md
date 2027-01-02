@@ -720,3 +720,11 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - El link de `/pedido/` y la referencia en Mercado Pago usan un id interno con el número más una parte al azar (`NUDE-1001-ab12cd34ef`): con el número solo no se puede ver un pedido ajeno.
 - Puede haber saltos: quien llega a Mercado Pago y no paga ya usó un número. Si el contador falla, el pedido sale igual con el id largo. Los pedidos anteriores conservan el suyo.
 - `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home); el resto en verde.
+
+## Mails desde pedidos@nudecosmetica.com (2027-01-02)
+- El aviso de un pedido le cayó en spam a Soledad y salía del Gmail de Fede. `apps-script/pedidos.gs` versión 3 manda por Resend, desde el dominio propio.
+- Suma la confirmación a la clienta con el botón de WhatsApp, solo con el pago de Mercado Pago aprobado. En transferencias no va: ese pedido se crea sin pagar y con cualquier mail.
+- Si Resend falla, el aviso a Soledad sale por Gmail. A la clienta nunca se le escribe desde el Gmail personal.
+- La política de privacidad nombra a Resend.
+- `verify.sh`: los 4 FAIL conocidos de `main` (cuotas con Mercado Pago apagado en el build de prueba y LCP mobile de la home); el resto en verde.
+- Vale recién con el dominio verificado en Resend, la clave cargada en el script y una versión nueva publicada: la URL `/exec` tiene que mostrar `"version":"3"`.

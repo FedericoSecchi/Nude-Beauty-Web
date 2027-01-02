@@ -708,3 +708,8 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Pedido de Soledad: con retiro, `/pedido/` muestra un solo botón grande de WhatsApp en el recuadro principal (pagado, esperando a Mercado Pago, en revisión y transferencia), con el mensaje y el número de pedido escritos. Se fue el recuadro aparte, que se contradecía con «te escribimos por WhatsApp».
 - El retiro dice «Mendiolaza Golf» (nombre confirmado por Soledad) en carrito, pedido, términos y home.
 - Pendiente de decidir: quien paga en Mercado Pago y no vuelve a la web no ve el botón.
+
+## Mail de confirmación a la clienta (2027-01-02)
+- `apps-script/pedidos.gs` versión 2: con el pago de Mercado Pago aprobado, la clienta recibe la confirmación con un botón de WhatsApp (para quien paga y no vuelve a la web). No va en transferencias: ese pedido se crea sin pagar y con cualquier mail.
+- Vale recién cuando Fede pega el código en la planilla y publica una versión nueva: la URL `/exec` tiene que mostrar `"version":"2"`.
+- El sitio no cambia. Corridos unit tests y typecheck; `verify.sh` completo no, porque nada de lo que se publica se tocó.

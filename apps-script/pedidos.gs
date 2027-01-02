@@ -1,5 +1,5 @@
 /**
- * NUDE · Pedidos de la web → planilla + mail a Soledad.
+ * NUDE · Pedidos de la web → planilla + mail a Soledad + confirmación a la clienta que ya pagó.
  *
  * Se pega en la planilla de pedidos (Extensiones → Apps Script) y se publica como app web.
  * La web le manda cada pedido por POST (netlify/functions/_shared/avisos.ts).
@@ -7,11 +7,17 @@
  * Primera vez: elegir la función `preparar` y tocar Ejecutar. Crea el secreto y lo muestra en el
  * registro para copiarlo a Netlify (ORDER_WEBHOOK_SECRET). El secreto no está en este archivo.
  *
+ * Para comprobar los mails: cargar RESEND_CLAVE y ejecutar `probarMail`.
+ *
  * @OnlyCurrentDoc
  */
 
 var MAIL_AVISOS = 'nudecosmeticaclean@gmail.com';
-var VERSION = '1';
+var WHATSAPP = '5493517033348';
+var VERSION = '3';
+// Los mails salen por Resend. La clave la carga Fede en Configuración del proyecto → Propiedades del
+// script, con el nombre RESEND_CLAVE. Nunca va en este archivo: el repo es público.
+var REMITENTE = 'pedidos@nudecosmetica.com';
 
 var COLUMNAS = [
   'Fecha', 'ID', 'Tipo', 'Estado', 'Cliente', 'Email', 'Teléfono', 'DNI', 'Entrega', 'Dirección',
@@ -44,6 +50,21 @@ function preparar() {
   Logger.log(secreto);
 }
 
+/** Se ejecuta a mano: le manda a la cuenta dueña del script el mail que recibiría una clienta. */
+function probarMail() {
+  if (!claveResend_()) throw new Error('Falta la propiedad RESEND_CLAVE en Configuración del proyecto.');
+  var mail = mailClienta_({
+    id: 'PRUEBA',
+    comprador: { nombre: 'Prueba' },
+    entrega: { modo: 'retiro' },
+    items: [{ cantidad: 1, nombre: 'Producto de prueba', precioUnitario: 1000 }],
+    total: 1000,
+  });
+  mail.to = Session.getEffectiveUser().getEmail();
+  enviarPorResend_(mail);
+  Logger.log('LISTO. Mail de prueba enviado a ' + mail.to + ' desde ' + REMITENTE);
+}
+
 /** Para comprobar desde el navegador que la app web está publicada. No muestra datos. */
 function doGet() {
   return responder_({ ok: true, servicio: 'nude-pedidos', version: VERSION });
@@ -65,6 +86,7 @@ function doPost(e) {
     var hoja = hojaPedidos_();
     var fila = guardarFila_(hoja, datos);
     avisarPorMail_(hoja, fila, datos);
+    confirmarALaClienta_(hoja, fila, datos);
     return responder_({ ok: true });
   } catch (err) {
     console.error(err);
@@ -145,19 +167,128 @@ function avisarPorMail_(hoja, fila, d) {
   var enviados = String(celda.getValue() || '').split(', ').filter(Boolean);
   if (enviados.indexOf(d.tipo) !== -1) return;
 
-  var email = (d.comprador && d.comprador.email) || d.email || '';
+  var email = emailValido_((d.comprador && d.comprador.email) || d.email);
   var mail = {
     to: MAIL_AVISOS,
     name: 'Tienda NUDE',
     subject: (TITULOS[d.tipo] + ' · ' + d.id).replace(/[\r\n]+/g, ' '),
     body: cuerpoMail_(d),
   };
-  if (/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) mail.replyTo = email;
-  MailApp.sendEmail(mail);
+  if (email) mail.replyTo = email;
+  if (claveResend_()) {
+    try {
+      enviarPorResend_(mail);
+    } catch (err) {
+      // Un pedido no puede quedar sin aviso: si Resend falla, sale por Gmail como antes.
+      console.error(err);
+      MailApp.sendEmail(mail);
+    }
+  } else {
+    MailApp.sendEmail(mail);
+  }
 
   enviados.push(d.tipo);
   celda.setValue(enviados.join(', '));
   SpreadsheetApp.flush();
+}
+
+function claveResend_() {
+  return String(PropertiesService.getScriptProperties().getProperty('RESEND_CLAVE') || '').trim();
+}
+
+/** Tira error si Resend no aceptó el mail. El error lleva solo el código, sin datos personales. */
+function enviarPorResend_(mail) {
+  var cuerpo = {
+    from: mail.name + ' <' + REMITENTE + '>',
+    to: [mail.to],
+    subject: mail.subject,
+    text: mail.body,
+  };
+  if (mail.htmlBody) cuerpo.html = mail.htmlBody;
+  if (mail.replyTo) cuerpo.reply_to = mail.replyTo;
+  var res = UrlFetchApp.fetch('https://api.resend.com/emails', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + claveResend_() },
+    payload: JSON.stringify(cuerpo),
+    muteHttpExceptions: true,
+  });
+  var codigo = res.getResponseCode();
+  if (codigo < 200 || codigo > 299) throw new Error('Resend respondió ' + codigo);
+}
+
+/** El mail si es una sola dirección válida; si no, vacío. */
+function emailValido_(v) {
+  var email = String(v || '').trim();
+  return /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email) ? email : '';
+}
+
+/**
+ * Confirmación a la clienta con el botón de WhatsApp, para quien paga y no vuelve a la web.
+ * Solo con el pago aprobado: un pedido por transferencia lo crea cualquiera sin pagar, con cualquier
+ * mail. Sale solo por Resend, nunca del Gmail personal. Si falla no frena nada: el aviso a Soledad ya salió, y queda anotado en «Mail enviado».
+ */
+function confirmarALaClienta_(hoja, fila, d) {
+  if (d.tipo !== 'pedido_pagado' || !claveResend_()) return;
+  var email = emailValido_(d.comprador && d.comprador.email);
+  if (!email) return;
+  var celda = hoja.getRange(fila, COL_MAIL);
+  var enviados = String(celda.getValue() || '').split(', ').filter(Boolean);
+  if (enviados.indexOf('clienta') !== -1) return;
+
+  var marca = 'clienta';
+  try {
+    var mail = mailClienta_(d);
+    mail.to = email;
+    enviarPorResend_(mail);
+  } catch (err) {
+    console.error(err);
+    marca = 'clienta: falló';
+  }
+  enviados = enviados.filter(function (x) { return x !== 'clienta: falló'; });
+  enviados.push(marca);
+  celda.setValue(enviados.join(', '));
+  SpreadsheetApp.flush();
+}
+
+function mailClienta_(d) {
+  var retiro = Boolean(d.entrega && d.entrega.modo === 'retiro');
+  var nombre = String((d.comprador && d.comprador.nombre) || '').trim().split(/\s+/)[0].slice(0, 40);
+  var saludo = nombre ? '¡Gracias, ' + nombre + '!' : '¡Gracias por tu compra!';
+  // La dirección exacta no va: la pasa Soledad por WhatsApp.
+  var paso = retiro
+    ? 'Recibimos tu pago. Falta un solo paso: tocá el botón y escribile a Soledad. Te pasa la dirección en Mendiolaza Golf y coordinan el día.'
+    : 'Recibimos tu pago. Soledad te escribe por WhatsApp para coordinar la entrega. Si tenés alguna duda, tocá el botón.';
+  var boton = retiro ? 'Coordinar el retiro por WhatsApp' : 'Escribir por WhatsApp';
+  var mensaje = retiro
+    ? '¡Hola! Hice el pedido ' + d.id + ' con retiro en Mendiolaza Golf. ¿Me pasás la dirección y coordinamos el día? 💛'
+    : '¡Hola! Tengo una consulta sobre el pedido ' + d.id + ' 😊';
+  var link = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensaje);
+
+  var detalle = [productos_(d)];
+  if (descuentos_(d)) detalle.push('Descuentos: ' + descuentos_(d));
+  detalle.push(retiro ? 'Retiro en Mendiolaza Golf: gratis' : entrega_(d) + (d.envio ? ': ' + pesos_(d.envio) : ''));
+  detalle.push('Total: ' + pesos_(d.total));
+
+  return {
+    name: 'NUDE Cosmética Clean',
+    replyTo: MAIL_AVISOS,
+    subject: ('Recibimos tu pago · Pedido ' + d.id).replace(/[\r\n]+/g, ' '),
+    body: [saludo, '', paso, '', boton + ':', link, '', 'Pedido ' + d.id, detalle.join('\n'), '', 'NUDE Cosmética Clean'].join('\n'),
+    htmlBody:
+      '<div style="max-width:520px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;font-size:17px;line-height:1.5;color:#2b2625">' +
+      '<h1 style="margin:0 0 12px;font-size:26px;font-weight:normal">' + html_(saludo) + '</h1>' +
+      '<p style="margin:0 0 24px">' + html_(paso) + '</p>' +
+      '<p style="margin:0 0 28px"><a href="' + html_(link) + '" style="display:block;padding:16px 20px;border-radius:30px;background:#9e5a47;color:#ffffff;text-align:center;text-decoration:none;font-weight:bold">' + html_(boton) + '</a></p>' +
+      '<div style="padding:18px 20px;border-radius:12px;background:#f5f1ec;font-size:15px"><b>Pedido ' + html_(d.id) + '</b><br>' +
+      html_(detalle.join('\n')).replace(/\n/g, '<br>') + '</div>' +
+      '<p style="margin:24px 0 0;font-size:14px;color:#6b6260">NUDE Cosmética Clean · nudecosmetica.com</p></div>',
+  };
+}
+
+/** Lo que escribió la clienta va como texto, nunca como HTML. */
+function html_(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function cuerpoMail_(d) {

@@ -57,12 +57,12 @@ En unos minutos el carrito muestra el costo nuevo y lo suma al total. Debajo de 
 - **El resto:** la web le pregunta el precio a Correo Argentino y lo suma al total. Si falta un dato o Correo no responde, dice «a coordinar» y lo arreglás por WhatsApp, como siempre.
 - Para que pueda cotizar necesita el **Peso envasado** de cada producto (en **Productos**) y los datos de la **Caja de envío** (en **Ajustes → Costos de envío**): medidas, peso de la caja vacía y cuántos productos entran. Si el pedido no entra en una caja, queda «a coordinar».
 
-## 5. Retiro en Mendiolaza: días, horario y dirección
+## 5. Retiro en Mendiolaza Golf: días, horario y dirección
 
-En **Ajustes → Costos de envío**, más abajo, está **Retiro en Mendiolaza**:
+En **Ajustes → Costos de envío**, más abajo, está **Retiro en Mendiolaza Golf**:
 
-- **¿Se puede retirar?**: prendido = el carrito ofrece «Retiro en Mendiolaza · Gratis».
-- **Días y horario (se ve en la web)**: hoy dice «Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h». Si cambiás el horario, cambialo acá (por ejemplo «…de lunes a viernes de 10 a 17 h») y publicá. **No pongas la dirección en este campo**: lo ve cualquiera.
+- **¿Se puede retirar?**: prendido = el carrito ofrece «Retiro en Mendiolaza Golf · Gratis».
+- **Días y horario (se ve en la web)**: hoy dice «Retiro gratis en Mendiolaza Golf, de lunes a viernes de 9 a 18 h». Si cambiás el horario, cambialo acá (por ejemplo «…de lunes a viernes de 10 a 17 h») y publicá. **No pongas la dirección en este campo**: lo ve cualquiera.
 - **Dirección exacta**: ya no se carga en el panel, para que no quede a la vista. No la ve nadie en la web, ni siquiera quien compra: después de comprar te escriben por WhatsApp y se la pasás vos. En el aviso del pedido te sigue llegando. Si cambia, avisale a Fede.
 - **Costo**: 0 = gratis.
 

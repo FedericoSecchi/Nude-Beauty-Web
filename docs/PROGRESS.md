@@ -703,3 +703,8 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Solo al navegar dentro del sitio: quien entra directo desde Google o un link compartido ve el catálogo sin espera.
 - Prueba: `tests/e2e/cortina-productos.spec.ts`, sumada a `verify.sh`.
 - `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home). Comparado contra `main` en la misma máquina: fallan las mismas pruebas y el LCP es igual (2,68 s).
+
+## Botón para coordinar el retiro y nombre del barrio (2027-01-01)
+- Pedido de Soledad: con retiro, `/pedido/` muestra un solo botón grande de WhatsApp en el recuadro principal (pagado, esperando a Mercado Pago, en revisión y transferencia), con el mensaje y el número de pedido escritos. Se fue el recuadro aparte, que se contradecía con «te escribimos por WhatsApp».
+- El retiro dice «Mendiolaza Golf» (nombre confirmado por Soledad) en carrito, pedido, términos y home.
+- Pendiente de decidir: quien paga en Mercado Pago y no vuelve a la web no ve el botón.

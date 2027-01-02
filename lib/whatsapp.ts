@@ -18,7 +18,9 @@ export const waMessages = {
   transferencia: (pedidoId: string) =>
     `¡Hola! Ya hice la transferencia del pedido ${pedidoId}. Te paso el comprobante 💛`,
   retiro: (pedidoId: string) =>
-    `¡Hola! Hice el pedido ${pedidoId} con retiro en Mendiolaza. ¿Me pasás la dirección y coordinamos el día? 💛`,
+    `¡Hola! Hice el pedido ${pedidoId} con retiro en Mendiolaza Golf. ¿Me pasás la dirección y coordinamos el día? 💛`,
+  transferenciaRetiro: (pedidoId: string) =>
+    `¡Hola! Ya hice la transferencia del pedido ${pedidoId}, con retiro en Mendiolaza Golf. Te paso el comprobante. ¿Me pasás la dirección y coordinamos el día? 💛`,
   sinStock: (nombre: string) =>
     `¡Hola! Me interesa el ${nombre}, ¿cuándo lo vas a volver a tener? 💛`,
 };

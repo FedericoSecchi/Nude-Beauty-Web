@@ -45,6 +45,22 @@ function marcarContado(id: string) {
   }
 }
 
+// Con retiro, el paso que sigue a la compra es escribirle a Soledad: un botón a todo el ancho en el
+// recuadro principal, no un link (Soledad, 2027-01-01: «hay gente grande que no lo va a ver»).
+function BotonRetiro({ id }: { id: string }) {
+  return (
+    <a
+      data-wa-ubicacion="pedido_retiro"
+      href={waLink(waMessages.retiro(id))}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="btn-primary mt-5 w-full py-3 text-center sm:w-auto"
+    >
+      Coordinar el retiro por WhatsApp
+    </a>
+  );
+}
+
 export function PedidoCliente() {
   const [id, setId] = useState<string | null>(null);
   const [estado, setEstado] = useState<PedidoPublico | null>(null);
@@ -119,6 +135,8 @@ export function PedidoCliente() {
     );
   }
 
+  const esRetiro = estado.entrega.modo === 'retiro';
+
   return (
     <article>
       <h1 className="font-heading text-3xl mb-2">Pedido {estado.id}</h1>
@@ -161,14 +179,20 @@ export function PedidoCliente() {
               <dd data-testid="monto" className="font-medium">{formatARS(estado.total)}</dd>
             </div>
           </dl>
+          {esRetiro ? (
+            <p className="mt-4 text-ink/80">
+              Después de transferir, tocá el botón y mandale el comprobante a Soledad: te pasa la
+              dirección en Mendiolaza Golf y coordinan el día.
+            </p>
+          ) : null}
           <a
             data-wa-ubicacion="pedido_transferencia"
-            href={waLink(waMessages.transferencia(estado.id))}
+            href={waLink(esRetiro ? waMessages.transferenciaRetiro(estado.id) : waMessages.transferencia(estado.id))}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary mt-5"
+            className={esRetiro ? 'btn-primary mt-5 w-full py-3 text-center sm:w-auto' : 'btn-primary mt-5'}
           >
-            Ya transferí · avisar por WhatsApp
+            {esRetiro ? 'Ya transferí · coordinar el retiro por WhatsApp' : 'Ya transferí · avisar por WhatsApp'}
           </a>
         </section>
       ) : null}
@@ -177,8 +201,11 @@ export function PedidoCliente() {
         <section className="card">
           <h2 className="font-heading text-xl mb-2">¡Pedido pagado!</h2>
           <p className="text-ink/80">
-            Recibimos el pago. Te escribimos por WhatsApp para coordinar la entrega.
+            {esRetiro
+              ? 'Falta un solo paso: tocá el botón y escribile a Soledad. Te pasa la dirección en Mendiolaza Golf y coordinan el día.'
+              : 'Recibimos el pago. Te escribimos por WhatsApp para coordinar la entrega.'}
           </p>
+          {esRetiro ? <BotonRetiro id={estado.id} /> : null}
         </section>
       ) : null}
 
@@ -189,6 +216,7 @@ export function PedidoCliente() {
             Mercado Pago nos avisó del pago, pero el monto no coincide con el pedido. Lo revisamos y
             te escribimos por WhatsApp. Si querés, escribinos con el número de pedido.
           </p>
+          {esRetiro ? <BotonRetiro id={estado.id} /> : null}
         </section>
       ) : null}
 
@@ -197,7 +225,9 @@ export function PedidoCliente() {
           <h2 className="font-heading text-xl mb-2">Esperando a Mercado Pago</h2>
           <p className="text-ink/80">
             Si cerraste el pago, puede tardar unos segundos en impactar. Recargá la página en un minuto.
+            {esRetiro ? ' Si ya pagaste, podés escribirle a Soledad para coordinar el retiro.' : null}
           </p>
+          {esRetiro ? <BotonRetiro id={estado.id} /> : null}
         </section>
       ) : null}
 
@@ -223,18 +253,6 @@ export function PedidoCliente() {
             Si creés que fue un error,{' '}
             <a data-wa-ubicacion="pedido_cancelado" href={waLink(waMessages.generica)} target="_blank" rel="noopener noreferrer" className="link-ghost">
               escribinos por WhatsApp
-            </a>.
-          </p>
-        </section>
-      ) : null}
-
-      {estado.entrega.modo === 'retiro' && estado.estado !== 'cancelado' && estado.estado !== 'reembolsado' ? (
-        <section className="card mt-6">
-          <h2 className="font-heading text-xl mb-2">Retiro en Mendiolaza</h2>
-          <p className="text-ink/80">
-            El retiro es gratis. Para la dirección y el día,{' '}
-            <a data-wa-ubicacion="pedido_retiro" href={waLink(waMessages.retiro(estado.id))} target="_blank" rel="noopener noreferrer" className="link-ghost">
-              escribile a Soledad por WhatsApp
             </a>.
           </p>
         </section>

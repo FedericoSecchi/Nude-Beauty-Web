@@ -63,7 +63,7 @@ test('carrito 2 · tres productos (uno ×2), descuentos no acumulables: solo 20%
   const r = wa.armarPedidoWhatsapp(
     [{ slug: 'serum', cantidad: 2 }, { slug: 'crema', cantidad: 1 }, { slug: 'micelar', cantidad: 1 }],
     PRODUCTOS, tienda(false),
-    { nombre: 'Retiro en Mendiolaza', costo: 0 },
+    { nombre: 'Retiro en Mendiolaza Golf', costo: 0 },
     { ...COMPRADORA, email: ' prueba@example.com ' },
   );
   // 46600 + 18900 + 12500 = 78000 → 20% = 15600 (el 5% por cantidad no se suma).
@@ -77,7 +77,7 @@ test('carrito 2 · tres productos (uno ×2), descuentos no acumulables: solo 20%
   ]);
   assert.ok(lineas.includes('Subtotal de lista: $ 78.000'));
   assert.ok(lineas.includes('Con transferencia: $ 62.400 (20% off)'));
-  assert.ok(lineas.includes('Entrega: Retiro en Mendiolaza · a coordinar'));
+  assert.ok(lineas.includes('Entrega: Retiro en Mendiolaza Golf · a coordinar'));
   assert.ok(lineas.includes('Email: prueba@example.com'));
   assert.ok(!r.texto.includes('Total con transferencia y envío'));
 });
@@ -129,9 +129,9 @@ test('ejemplo de Soledad · 2 × $23.300 → $35.416, con alias y envío económ
 test('retiro · gratis, sin línea de dirección', () => {
   const r = wa.armarPedidoWhatsapp(
     [{ slug: 'serum', cantidad: 1 }], PRODUCTOS, { ...tienda(true), ...PAGO },
-    { nombre: 'Retiro en Mendiolaza', costo: 0, retiro: true }, COMPRADORA,
+    { nombre: 'Retiro en Mendiolaza Golf', costo: 0, retiro: true }, COMPRADORA,
   );
-  assert.ok(r.texto.includes('Entrega: Retiro en Mendiolaza · gratis'));
+  assert.ok(r.texto.includes('Entrega: Retiro en Mendiolaza Golf · gratis'));
   assert.ok(!r.texto.includes('Dirección de retiro'));
   assert.equal(r.totalTransferencia, 18640);
 });

@@ -279,7 +279,7 @@ test('calcularEnvio · retiro deshabilitado lanza error y listarOpciones no lo o
 test('listarOpciones · con retiro habilitado lo agrega al final', () => {
   const envios = {
     zonas: [{ id: 'a', nombre: 'A', provincias: [], costo: 0, plazoTexto: 'x', modo: 'coordinar' }],
-    retiro: { habilitado: true, direccionTexto: 'Retiro en Mendiolaza', costo: 0 },
+    retiro: { habilitado: true, direccionTexto: 'Retiro en Mendiolaza Golf', costo: 0 },
     envioGratisDesde: null,
   };
   const ops = shipping.listarOpciones(envios);

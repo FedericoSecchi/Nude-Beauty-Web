@@ -7,7 +7,7 @@ import { formatARS } from './format';
 import type { AjustesTienda, Producto } from './types';
 
 export interface EntregaWhatsapp {
-  /** Nombre visible de la zona o «Retiro en Mendiolaza». */
+  /** Nombre visible de la zona o «Retiro en Mendiolaza Golf». */
   nombre: string;
   /** 0 = a coordinar (o gratis, si es retiro). */
   costo: number;

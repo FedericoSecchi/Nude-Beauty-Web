@@ -74,7 +74,7 @@ test('retiro → el mensaje sale sin la dirección exacta', async ({ page }) => 
   await page.getByRole('button', { name: /agregá al carrito/i }).first().click();
   await page.goto('/carrito/');
   await page.locator('input[name="envio"][value="retiro"]').check();
-  await expect(page.getByText('Retiro gratis en Mendiolaza, de lunes a viernes de 9 a 18 h')).toBeVisible();
+  await expect(page.getByText('Retiro gratis en Mendiolaza Golf, de lunes a viernes de 9 a 18 h')).toBeVisible();
   await page.getByLabel('Nombre y apellido').fill(compradora.nombre);
   await page.getByLabel('Teléfono (WhatsApp)').fill(compradora.telefono);
 
@@ -85,7 +85,7 @@ test('retiro → el mensaje sale sin la dirección exacta', async ({ page }) => 
   await popup.waitForURL(/^https:\/\/wa\.me\//);
   const texto = new URL(popup.url()).searchParams.get('text') ?? '';
   expect(texto).toBe(esperado.texto);
-  expect(texto).toContain('Entrega: Retiro en Mendiolaza · gratis');
+  expect(texto).toContain('Entrega: Retiro en Mendiolaza Golf · gratis');
   if (tienda.alias) expect(texto).toContain(`Alias para transferir: ${tienda.alias}`);
   console.log(`[e2e] retiro por WhatsApp sin dirección · total ${pesos(esperado.totalTransferencia)}`);
 });

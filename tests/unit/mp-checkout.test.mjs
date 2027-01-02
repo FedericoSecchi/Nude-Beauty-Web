@@ -199,7 +199,9 @@ test('crear-pedido · MP: crea la order con el total del servidor, guarda el id 
 
   const orderId = Object.keys(f.orders)[0];
   assert.equal(data.checkoutUrl, CHECKOUT_URL + orderId, 'el navegador va al checkout_url que devolvió la API');
+  assert.match(data.id, /^NUDE-1001-[0-9a-f]{10}$/);
   const guardado = blobs('pedidos').get(data.id);
+  assert.equal(guardado.numero, '1001');
   assert.equal(guardado.estado, 'pendiente_mp');
   assert.equal(guardado.pago.mpOrderId, orderId);
   assert.equal(guardado.pago.mpCheckoutUrl, data.checkoutUrl);

@@ -92,7 +92,7 @@ test('retiro · 2 unidades: /pedido/ con alias, total 5% + 20% y WhatsApp para e
   await expect(page.getByTestId('total')).toHaveText(formatARS(35416));
   await expect(page.locator('body')).not.toContainText(DIRECCION_PRUEBA);
   const wa = page.getByRole('link', { name: 'Ya transferí · coordinar el retiro por WhatsApp' });
-  expect(new URL((await wa.getAttribute('href')) ?? '').searchParams.get('text')).toMatch(/pedido NUDE-\S+, con retiro en Mendiolaza Golf/);
+  expect(new URL((await wa.getAttribute('href')) ?? '').searchParams.get('text')).toMatch(/pedido \d{4}, con retiro en Mendiolaza Golf/);
   expect(avisos.avisosOk).toHaveLength(1);
   expect(avisos.avisosOk[0].entrega.direccionRetiro).toBe(DIRECCION_PRUEBA);
 });

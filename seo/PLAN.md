@@ -185,7 +185,8 @@ POST JSON con el secreto en el cuerpo (Apps Script no recibe headers). Solo cuen
 {
   "secreto": "<ORDER_WEBHOOK_SECRET>",
   "tipo": "pedido_pagado | pedido_transferencia | pedido_revisar | arrepentimiento",
-  "id": "NUDE-20261026-ab12cd",
+  "id": "1001",
+  "idInterno": "NUDE-1001-ab12cd34ef",
   "creado": "ISO-8601",
   "estado": "pagado | revisar | pendiente_transferencia",
   "comprador": { "nombre": "", "email": "", "telefono": "", "dni": "" },
@@ -197,6 +198,9 @@ POST JSON con el secreto en el cuerpo (Apps Script no recibe headers). Solo cuen
   "notas": ""
 }
 ```
+`id` es el número que ven Soledad y la clienta (correlativo desde 1001; los pedidos anteriores al 2027-01-02 usan
+el largo). `idInterno` abre `/pedido/` y es la referencia en Mercado Pago: con el número solo no se ve ningún pedido.
+
 El script hace: fila en la planilla de pedidos y mail a Soledad. Pedidos de prueba (`source: "e2e"`) nunca llegan acá (§9).
 
 `pedido_revisar` (revisión post-E6): MP aprobó el pago pero `transaction_amount` difiere del `total` en más de $1

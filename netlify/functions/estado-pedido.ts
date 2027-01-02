@@ -26,6 +26,7 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
   // Devolvemos solo lo público: nada de datos personales.
   const publico = {
     id: pedido.id,
+    numero: pedido.numero ?? pedido.id,
     estado: pedido.estado,
     medio: pedido.pago.medio,
     items: pedido.items.map((i) => ({

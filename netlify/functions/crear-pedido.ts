@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Context } from '@netlify/functions';
 import { loadSnapshot } from './_shared/catalogo';
-import { generarIdPedido } from './_shared/ids';
-import { entornoDe, storePedidos, type PedidoGuardado } from './_shared/blobs';
+import { generarIdPedido, siguienteNumero } from './_shared/ids';
+import { entornoDe, storeNumeros, storePedidos, type PedidoGuardado } from './_shared/blobs';
 import { procesarAviso } from './_shared/avisos';
 import { baseUrlSitio } from './_shared/sitio';
 import { validarPayload } from './_shared/validar';
@@ -167,12 +167,14 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
   }
 
   const entorno = entornoDe(ctx);
-  const id = generarIdPedido();
+  const numero = await siguienteNumero(storeNumeros(entorno, isE2E));
+  const id = generarIdPedido(numero);
   const ahora = new Date().toISOString();
 
   const esMp = payload.medioPago === 'mercadopago';
   const pedido: PedidoGuardado = {
     id,
+    ...(numero ? { numero } : {}),
     tipo: esMp ? 'pedido_pagado' : 'pedido_transferencia',
     estado: esMp ? 'pendiente_mp' : 'pendiente_transferencia',
     creado: ahora,

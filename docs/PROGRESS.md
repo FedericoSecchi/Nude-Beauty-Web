@@ -714,3 +714,9 @@ productos, kit + producto suelto sigue gratis y la Nude Bag cuenta como kit. La 
 - Ahora el título del selector dice «Elegí un tono», el aviso va en terracota y, si tocan sin elegir, el botón (también el de la barra fija) pasa a decir «Elegí un tono».
 - Prueba en `tests/e2e/ficha-mobile.spec.ts`.
 - `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home); el resto en verde.
+
+## Número de pedido simple (2027-01-02)
+- Pedido de Soledad. El pedido se muestra como «1001», «1002»… en `/pedido/`, el mensaje de WhatsApp, la planilla y los mails. El script de la planilla no cambia: recibe el corto en `id`.
+- El link de `/pedido/` y la referencia en Mercado Pago usan un id interno con el número más una parte al azar (`NUDE-1001-ab12cd34ef`): con el número solo no se puede ver un pedido ajeno.
+- Puede haber saltos: quien llega a Mercado Pago y no paga ya usó un número. Si el contador falla, el pedido sale igual con el id largo. Los pedidos anteriores conservan el suyo.
+- `verify.sh`: los 4 FAIL conocidos de `main` (3 por «3 cuotas» con Mercado Pago apagado en el build de prueba y LCP mobile de la home); el resto en verde.
